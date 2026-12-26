@@ -17,7 +17,8 @@ venv/bin/python gagnavinnsla/3_byggja_lista.py leikur
 ```
 Mörkin og handvirku listarnir (`BAETA`, `FJARLAEGJA`) eru efst í `3_byggja_lista.py`.
 
-## Gögn
-Beygingarlýsing íslensks nútímamáls, Stofnun Árna Magnússonar í íslenskum fræðum.
-Höfundur og ritstjóri: Kristín Bjarnadóttir. CC BY-SA 4.0, og því er `ord.csv` líka CC BY-SA 4.0.
-Tíðni: Icegrams, Miðeind ehf. (MIT), byggt á Risamálheildinni.
+## Leyfi
+- **Kóðinn** er með [MIT-leyfinu](LICENSE).
+- **Orðagögnin** (`ord.csv`, `mynstur.json` og `runur.json` í `leikur/`) eru með [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Þau eru unnin úr [Beygingarlýsingu íslensks nútímamáls](https://bin.arnastofnun.is), Stofnun Árna Magnússonar í íslenskum fræðum. Höfundur og ritstjóri: Kristín Bjarnadóttir. Gögnunum hefur verið breytt, sjá [LICENSE-gogn.md](leikur/LICENSE-gogn.md).
+
+Orðtíðni er úr [Icegrams](https://github.com/mideind/Icegrams) frá Miðeind ehf. (MIT), sem byggir á Risamálheildinni.
