@@ -96,7 +96,7 @@ label input{position:absolute;opacity:0;inset:0}
 <p class="dim">Hver stafur í orðinu gefur eitt stig, talið í grunnmynd þess. Í lok lotu bætast við 5 stig fyrir hvert prósent sem þú náðir af öllum gildum orðum.</p>
 <p class="dim">Orðin eru úr <a href="https://bin.arnastofnun.is">Beygingarlýsingu íslensks nútímamáls</a>, Stofnun Árna Magnússonar í íslenskum fræðum. Höfundur og ritstjóri: Kristín Bjarnadóttir. Listinn er síaður eftir orðtíðni úr Icegrams frá <a href="https://github.com/mideind">Miðeind</a> og er með leyfinu <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.is">CC BY-SA 4.0</a>.</p>
 <p class="dim">Leikurinn er opinn hugbúnaður með leyfinu AGPL-3.0. <a href="https://github.com/bjarnij/runa">Kóðinn er á GitHub</a>.</p>
-<p class="dim">Við teljum heimsóknir og hve oft leikur er byrjaður og kláraður með <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>. Það notar ekki vafrakökur og vistar ekki IP-tölur. Orðin sem þú skrifar, stigin og stillingarnar fara aldrei úr vafranum þínum.</p>
+<p class="dim">Við teljum heimsóknir og hve oft leikur er byrjaður og kláraður og hvaða lotur eru spilaðar með <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>. Það notar ekki vafrakökur og vistar ekki IP-tölur. Orðin sem þú skrifar, stigin og stillingarnar fara aldrei úr vafranum þínum.</p>
 </div></main>
 
 <main id="play" hidden>
@@ -237,7 +237,10 @@ function view(){
   if(G.view!=='play'){
     $('cover').innerHTML=G.view==='cover'?`<p class="dim">Lota ${G.k+1} af 3</p><h2>${what} sem ${TXT[c.t]}</h2><div class="run">${esc(c.r)}</div><p>${ord(need(c,G))} í boði</p><p class="dim">${{b:'Runan er komin í reitinn. Þú skrifar bara framhaldið.',i:'Runan má vera hvar sem er í orðinu og er einn takki á lyklaborðinu.',e:'Runan er komin í reitinn. Þú skrifar bara það sem kemur á undan.'}[c.t]}</p><button class="big alt" id="go">Byrja</button>`
     :`<h2>Leikurinn er í bið</h2><button class="big alt" id="go">Halda áfram</button>`;
-    $('go').onclick=()=>{G.view='play';view()};
+    $('go').onclick=()=>{
+      // brottfall sést á muninum milli lota; ekki telja aftur þegar haldið er áfram úr bið
+      if(G.view==='cover')telja(['lota-1-byrjar-a','lota-2-inniheldur','lota-3-endar-a'][G.k],`Byrja lotu ${G.k+1}`);
+      G.view='play';view()};
   }
   keyboard();paint();tick0();
 }
