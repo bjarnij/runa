@@ -96,6 +96,7 @@ label input{position:absolute;opacity:0;inset:0}
 <p class="dim">Hver stafur í orðinu gefur eitt stig, talið í grunnmynd þess. Í lok lotu bætast við 5 stig fyrir hvert prósent sem þú náðir af öllum gildum orðum.</p>
 <p class="dim">Orðin eru úr <a href="https://bin.arnastofnun.is">Beygingarlýsingu íslensks nútímamáls</a>, Stofnun Árna Magnússonar í íslenskum fræðum. Höfundur og ritstjóri: Kristín Bjarnadóttir. Listinn er síaður eftir orðtíðni úr Icegrams frá <a href="https://github.com/mideind">Miðeind</a> og er með leyfinu <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.is">CC BY-SA 4.0</a>.</p>
 <p class="dim">Leikurinn er opinn hugbúnaður með leyfinu AGPL-3.0. <a href="https://github.com/bjarnij/runa">Kóðinn er á GitHub</a>.</p>
+<p class="dim">Við teljum heimsóknir og hve margir byrja og klára leik með <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>. Það notar ekki vafrakökur og vistar ekki IP-tölur. Orðin sem þú skrifar, stigin og stillingarnar fara aldrei úr vafranum þínum.</p>
 </div></main>
 
 <main id="play" hidden>
@@ -199,6 +200,13 @@ function drawBand(f){ // f = hlutfall sem er óraknað
   if(gone&&gone<n*H){x.strokeStyle=W;x.lineWidth=2;x.lineCap='round';x.beginPath();x.moveTo(ex,ey+s*.5);const dir=Math.floor(gone/n)%2?1:-1;for(let j=1;j<26;j++)x.lineTo(ex+dir*j*3,Math.max(2,ey+s*.4-j*.25)+Math.sin(j*1.1)*2.4);x.stroke()}
 }
 
+/* ---------- talning ----------
+   GoatCounter, án vafrakaka. Keyrir bara á TELJA_A, svo afrit af leiknum telji ekki hjá okkur.
+   Aldrei senda orð sem spilarar skrifa. */
+const TELJA_A='bjarnij.github.io';
+if(location.hostname===TELJA_A){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter='https://runa.goatcounter.com/count';document.head.append(g)}
+const telja=(path,title)=>{try{window.goatcounter?.count?.({path,title,event:true})}catch{}}; // má aldrei trufla leikinn
+
 /* ---------- leikur ---------- */
 let G=null,timer=0,last=0;
 const cur=()=>G.rounds[G.k];
@@ -214,6 +222,7 @@ function start(daily){
     // beygingarendingar sagna og lýsingarorða (t.d. -ust) gæfu þúsundir auðveldra orða
     for(let j=0;j<10&&cls!=='n'&&k.n>1.35*k.g;j++){r=pick(t);k=count(t,r,cls)}
     return{t,r,n:k.n,found:[],bad:[],left:sec*1000}})};
+  telja(daily?'byrja-dagsins':'byrja-frjals',daily?'Byrja leik dagsins':'Byrja frjálsan leik');
   view();
 }
 function view(){
@@ -332,6 +341,7 @@ function results(){
 $('resin').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const a=flags[b.dataset.f],w=b.dataset.w,i=a.indexOf(w);i<0?a.push(w):a.splice(i,1);b.setAttribute('aria-pressed',i<0);store.set('flags',flags)});
 const bkey=(c,s)=>'stig-'+c+s;
 function save(){
+  telja(G.daily?'klara-dagsins':'klara-frjals',G.daily?'Klára leik dagsins':'Klára frjálsan leik');
   if(G.daily)return store.set('daily',G);
   const k=bkey(G.cls,G.sec),b=store.get(k,0);if(gamePts(G)>b){G.rec=b>0;store.set(k,gamePts(G))}
 }
