@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8">
+<title>Runa orðaleikur</title>
+<meta name="claude:search" content="Íslenskur orðaleikur (Icelandic word game) fyrir síma. Leikmaður fær stafarunu og finnur sem flest þekkt íslensk orð sem byrja á henni, innihalda hana eða enda á henni áður en tíminn rennur út. Er með íslenskt skjályklaborð, leik dagsins og frjálsan leik. Útlitið er eins og prjónuð lopapeysa sem raknar upp á meðan tíminn líður. Í ætt við Boggl og Orðlu.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#12454f;--deep:#0b2f37;--key:#2a6470;--wool:#f7f2e6;--dim:#b9d3d4;--red:#c9302c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--wool);font:500 17px/1.45 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;font-weight:700;color:inherit;border:0;border-radius:10px;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,label:focus-within,a:focus-visible{outline:3px solid var(--wool);outline-offset:2px}
+[hidden]{display:none!important}
+canvas{display:block;width:100%}
+h1,h2,p{margin:0}h2{font-size:20px;line-height:1.2}
+.wrap{width:100%;max-width:600px;margin:0 auto;padding:20px 16px 32px;display:grid;gap:18px}
+.big{min-height:58px;padding:10px 18px;font-size:19px;background:var(--red);width:100%}
+.alt{background:var(--wool);color:var(--deep)}
+.quiet{background:var(--key);min-height:46px;padding:8px 16px}
+.big:disabled{opacity:.55}
+.lead{font-size:20px;line-height:1.35;text-wrap:balance}
+.dim{color:var(--dim);font-size:15px}
+a{color:inherit}
+fieldset{border:0;padding:0;margin:0;display:flex;gap:6px}
+legend{padding:0 0 6px;font-weight:700}
+label{flex:1;position:relative;display:grid;place-items:center;text-align:center;min-height:46px;padding:6px;border-radius:10px;background:var(--deep);font-size:15px;line-height:1.15;cursor:pointer}
+label:has(:checked){background:var(--wool);color:var(--deep);font-weight:700}
+label input{position:absolute;opacity:0;inset:0}
+.free{display:grid;gap:14px;border-top:2px dashed var(--key);padding-top:18px}
+/* leikborð */
+#play{height:100%;max-width:600px;margin:0 auto;display:flex;flex-direction:column;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 6px;gap:8px}
+.top b{font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.top .low{color:#ffb3a8}
+.top button{background:var(--key);min-height:44px;padding:0 14px;font-size:15px}
+.task{text-align:center;padding:8px 12px 2px;font-size:18px}
+.task strong{display:inline-block;background:var(--red);border-radius:8px;padding:0 9px;font-size:25px;line-height:1.35;margin-left:5px;letter-spacing:.03em}
+#found{flex:1;min-height:40px;overflow-y:auto;padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.chip{background:var(--deep);border-radius:8px;padding:4px 10px;font-size:16px;font-weight:500}
+.chip.new{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.6);background:var(--wool);color:var(--deep)}}
+#msg{height:26px;text-align:center;font-size:16px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+#msg.ok{color:#fff;font-weight:700}#msg.no{color:#ffc4bb}
+#slot{height:58px;margin:2px 10px 8px;background:var(--wool);color:var(--deep);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;white-space:nowrap;overflow:hidden}
+#slot.long{font-size:21px}
+#slot.stale .t{opacity:.45}
+#slot.shake{animation:sh .28s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#slot i{font-style:normal;color:var(--red)}
+#slot .car{width:3px;height:32px;background:var(--red);margin:0 1px;border-radius:2px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+#kb{background:var(--deep);padding:7px 4px max(8px,env(safe-area-inset-bottom,0px));display:grid;gap:7px}
+#kb div{display:flex;gap:5px;justify-content:center}
+#kb button{flex:1 1 0;max-width:62px;height:clamp(38px,6.6vh,50px);padding:0;background:var(--key);font-size:21px;border-radius:7px}
+#kb .acc button{height:clamp(36px,5.6vh,44px);background:#1d525d}
+#kb button:active,#kb button.hit{background:var(--wool);color:var(--deep)}
+#kb .w{flex:1.5;max-width:90px}
+#kb .run{flex:3;max-width:none;background:var(--red);letter-spacing:.05em}
+#kb .go{flex:3;max-width:none;background:var(--wool);color:var(--deep);font-size:18px}
+#kb .clr{flex:1.7;max-width:none;font-size:15px}
+.cover{position:absolute;inset:0;background:var(--bg);display:grid;place-content:center;justify-items:center;text-align:center;gap:18px;padding:24px;z-index:2}
+.cover .run{background:var(--red);border-radius:16px;padding:0 24px;font-size:clamp(64px,22vw,110px);line-height:1.25;font-weight:700}
+.cover .big{min-width:230px}
+/* niðurstöður */
+.score{font-size:76px;line-height:.95;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.sec{display:grid;gap:9px}
+.chips button{background:var(--key);min-height:44px;padding:4px 12px;font-weight:500;font-size:16px}
+.chips button[aria-pressed=true]{background:var(--wool);color:var(--deep);font-weight:700}
+.row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:center}
+.row span:last-child{background:var(--red);border-radius:6px;padding:5px 9px;min-width:36px;font-weight:700;text-align:right}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main id="home">
+<canvas id="hero" role="img" aria-label="RUNA, prjónað í lopapeysumynstur"></canvas>
+<div class="wrap">
+<h1 class="lead">Þú færð stafarunu. Finndu sem flest orð áður en peysan raknar upp.</h1>
+<button class="big" id="daily" disabled>Sæki orðalistann…</button>
+<div class="free">
+<h2>Frjáls leikur</h2>
+<fieldset id="fs-cls"><legend>Orð sem gilda</legend>
+<label><input type="radio" name="cls" id="cls-n" value="n" checked>Bara nafnorð</label>
+<label><input type="radio" name="cls" id="cls-a" value="nsl">Líka sagnorð og lýsingarorð</label></fieldset>
+<fieldset id="fs-sec"><legend>Tími í hverri lotu</legend>
+<label><input type="radio" name="sec" id="sec-60" value="60" checked>60 sek.</label>
+<label><input type="radio" name="sec" id="sec-90" value="90">90 sek.</label>
+<label><input type="radio" name="sec" id="sec-0" value="0">Enginn</label></fieldset>
+<button class="big alt" id="free" disabled>Spila</button>
+<p class="dim" id="best"></p>
+</div>
+<p class="dim">Beygingarmyndir gilda, en hvert orð telst bara einu sinni: „hestur“ og „hestinum“ er sama orðið. Mjög sjaldgæf orð eru ekki með.</p>
+<p class="dim">Orðin eru úr <a href="https://bin.arnastofnun.is">Beygingarlýsingu íslensks nútímamáls</a>, Stofnun Árna Magnússonar í íslenskum fræðum. Höfundur og ritstjóri: Kristín Bjarnadóttir. Listinn er síaður eftir orðtíðni úr Icegrams frá <a href="https://github.com/mideind">Miðeind</a> og er með leyfinu <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.is">CC BY-SA 4.0</a>.</p>
+</div></main>
+
+<main id="play" hidden>
+<div class="top"><button id="end">Ljúka lotu</button><b id="time" aria-label="Tími eftir"></b><span><b id="cnt">0</b> orð</span></div>
+<canvas id="band" aria-hidden="true"></canvas>
+<p class="task" id="task"></p>
+<div id="found" aria-label="Fundin orð"></div>
+<p id="msg" role="status"></p>
+<div id="slot"></div>
+<div id="kb"></div>
+<div class="cover" id="cover"></div>
+</main>
+
+<main id="res" hidden><div class="wrap" id="resin"></div></main>
+
+<script>
+{
+const $=i=>document.getElementById(i), hot=window.claude?.hot;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('runa-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('runa-'+k,JSON.stringify(v))}catch{}}};
+const TXT={b:'byrja á',i:'innihalda',e:'enda á'}, CLS={n:'nafnorð',s:'sagnorð',l:'lýsingarorð'};
+const show=(t,r)=>t==='b'?r+'-':t==='e'?'-'+r:'-'+r+'-';
+const ord=n=>n+' orð';
+let flags=store.get('flags',{add:[],cut:[]});
+
+/* ---------- orðalisti ---------- */
+let rows=[],pats=[],stems=new Map(),runs={};
+const base=r=>r.p+pats[r.m][0];
+async function load(){
+  const g=async f=>{const r=await fetch(f);if(!r.ok)throw Error(f);return r};
+  const [a,b,c]=await Promise.all([g('ord.csv').then(r=>r.text()),g('mynstur.json').then(r=>r.json()),g('runur.json').then(r=>r.json())]);
+  pats=b.map(x=>x.split('|'));
+  a.trimEnd().split('\n').slice(1).forEach((l,i)=>{const [p,c,s,m]=l.split(',');const r={p,c,s:s==='1',m:+m,i};rows.push(r);const q=stems.get(p);q?q.push(r):stems.set(p,[r])});
+  c.forEach(x=>runs[x.teg]=x.runur);
+}
+// Finnur uppflettiorð sem eiga þessa orðmynd, algengustu fyrst
+function lookup(w){
+  const out=[];
+  for(let n=0;n<=w.length;n++)for(const r of stems.get(w.slice(0,n))||[])if(pats[r.m].includes(w.slice(n)))out.push(r);
+  out.sort((a,b)=>(base(b)===w)-(base(a)===w)||a.i-b.i);
+  const o=out.map(r=>({base:base(r),c:r.c}));
+  if(flags.add.includes(w)&&!o.some(x=>x.base===w))o.unshift({base:w,c:'*'});
+  return o;
+}
+const fits=(w,t,r)=>w.length>r.length&&(t==='b'?w.startsWith(r):t==='e'?w.endsWith(r):w.includes(r));
+
+/* ---------- prjón ---------- */
+const FONT={R:['111110','110011','110011','111110','111100','110110','110011'],U:['110011','110011','110011','110011','110011','110011','011110'],N:['110011','111011','111011','111111','110111','110111','110011'],A:['011110','110011','110011','111111','110011','110011','110011']};
+const MOTIF=['100000100000','010001010001','001010001010','000100000100','001010001010','010001010001','100000100000'];
+const W='#f7f2e6',R='#e0453f',D='#0b2f37',M='#5fa3a6';
+function fitC(c,h){const d=Math.min(devicePixelRatio||1,2),w=c.clientWidth;c.width=w*d;c.height=h*d;c.style.height=h+'px';const x=c.getContext('2d');x.scale(d,d);return[x,w]}
+function stitch(x,cx,cy,s,col){ // eitt slétt lykkju-V
+  x.fillStyle=col;const a=s*.5;
+  for(const k of[-1,1]){x.beginPath();x.moveTo(cx,cy+s*1.18);x.quadraticCurveTo(cx+k*a*.1,cy+s*.62,cx+k*a*.96,cy+s*.02);x.quadraticCurveTo(cx+k*a*1.02,cy+s*.5,cx+k*a*.62,cy+s*.8);x.closePath();x.fill()}
+}
+function drawHero(){
+  const c=$('hero'),w0=c.clientWidth;if(!w0)return;
+  const n=Math.max(35,Math.round(w0/17))|1,s=w0/n,H=25,[x,w]=fitC(c,Math.round(s*(H+.2)));
+  x.fillStyle=D;x.fillRect(0,0,w,s*(H+1));
+  const L=(n-30)>>1,mid=n>>1;
+  for(let r=-1;r<H;r++)for(let i=0;i<n;i++){
+    const k=Math.abs(i-mid);let col='#1b5b67';
+    if(r<=0)col=W;else if(r===1)col=k%2?W:R;
+    else if(r>=2&&r<5)col=(k+r)%4===0?W:R;
+    else if(r===5)col=k%2?W:R;
+    else if(r>=8&&r<15){const g=i-L,q=Math.floor(g/8);if(g>=0&&q<4&&FONT['RUNA'[q]][r-8][g-q*8]==='1')col=W}
+    else if(r>=17&&r<24)col=MOTIF[r-17][k%12]==='1'?W:((k%6===3&&r===20)?R:M);
+    else if(r===24)col=k%2?W:'#1b5b67';
+    stitch(x,(i+.5)*s,r*s,s,col);
+  }
+}
+let bandN=0;
+function drawBand(f){ // f = hlutfall sem er óraknað
+  const c=$('band');if(!c.clientWidth)return;
+  const n=Math.max(37,Math.round(c.clientWidth/11)),s=c.clientWidth/n,H=7,[x,w]=fitC(c,Math.round(s*(H+.6)));
+  x.fillStyle=D;x.fillRect(0,0,w,s*9);
+  const gone=Math.round((1-f)*n*H);let ex=0,ey=0;
+  for(let r=0;r<H;r++)for(let i=0;i<n;i++){
+    const k=r*n+(r%2?n-1-i:i);
+    if(k<gone)continue;if(k===gone){ex=(i+.5)*s;ey=r*s}
+    stitch(x,(i+.5)*s,r*s,s,MOTIF[r][i%12]==='1'?W:(r===3&&i%6===0?R:(r===0||r===6?R:M)));
+  }
+  if(gone&&gone<n*H){x.strokeStyle=W;x.lineWidth=2;x.lineCap='round';x.beginPath();x.moveTo(ex,ey+s*.5);const dir=Math.floor(gone/n)%2?1:-1;for(let j=1;j<26;j++)x.lineTo(ex+dir*j*3,Math.max(2,ey+s*.4-j*.25)+Math.sin(j*1.1)*2.4);x.stroke()}
+}
+
+/* ---------- leikur ---------- */
+let G=null,timer=0,last=0;
+const cur=()=>G.rounds[G.k];
+const now=new Date(), pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dayNo=()=>{const d=new Date();return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,26))/864e5)};
+function start(daily){
+  const pick=t=>{const a=runs[t];if(daily){const n=dayNo();return a[((n%a.length)+a.length)%a.length]}
+    const seen=store.get('seen',[]),b=a.filter(r=>!seen.includes(t+r));const r=(b.length?b:a)[Math.floor(Math.random()*(b.length||a.length))];store.set('seen',[t+r,...seen].slice(0,120));return r};
+  const cls=daily?'n':document.querySelector('[name=cls]:checked').value, sec=daily?60:+document.querySelector('[name=sec]:checked').value;
+  G={daily,day:today(),cls,sec,k:0,view:'cover',typed:'',stale:false,rounds:['b','i','e'].map(t=>({t,r:pick(t),found:[],bad:[],left:sec*1000}))};
+  view();
+}
+function view(){
+  clearInterval(timer);
+  $('home').hidden=!!G;$('play').hidden=!G||!['cover','play','pause'].includes(G.view);$('res').hidden=!G||!['round','final'].includes(G.view);
+  scrollTo(0,0);
+  if(!G)return home();
+  if(G.view==='round'||G.view==='final')return results();
+  const c=cur(),what=G.cls==='n'?'Nafnorð':'Orð';
+  $('task').innerHTML=`${what} sem ${TXT[c.t]} <strong>${esc(c.r)}</strong>`;
+  $('cover').hidden=G.view==='play';
+  if(G.view!=='play'){
+    $('cover').innerHTML=G.view==='cover'?`<p class="dim">Lota ${G.k+1} af 3</p><h2>${what} sem ${TXT[c.t]}</h2><div class="run">${esc(c.r)}</div><p class="dim">${{b:'Runan er komin í reitinn. Þú skrifar bara framhaldið.',i:'Runan má vera hvar sem er í orðinu og er einn takki á lyklaborðinu.',e:'Runan er komin í reitinn. Þú skrifar bara það sem kemur á undan.'}[c.t]}</p><button class="big alt" id="go">Byrja</button>`
+    :`<h2>Leikurinn er í bið</h2><button class="big alt" id="go">Halda áfram</button>`;
+    $('go').onclick=()=>{G.view='play';view()};
+  }
+  keyboard();paint();tick0();
+}
+function tick0(){
+  const c=cur();
+  if(!G.sec){$('time').textContent='';return drawBand(Math.min(1,c.found.length/20))}
+  showTime();if(G.view!=='play')return;
+  last=performance.now();
+  timer=setInterval(()=>{const n=performance.now();c.left-=n-last;last=n;if(c.left<=0){c.left=0;return finish()}showTime()},100);
+}
+function showTime(){const c=cur(),s=Math.ceil(c.left/1000);$('time').textContent=s;$('time').className=s<=10?'low':'';drawBand(c.left/(G.sec*1000))}
+function paint(){
+  const c=cur(),s=$('slot'),t=`<span class="t">${esc(G.typed)}</span>`,car='<span class="car"></span>',r=`<i>${esc(c.r)}</i>`;
+  if(c.t==='b')s.innerHTML=r+t+car;
+  else if(c.t==='e')s.innerHTML=t+car+r;
+  else s.innerHTML=`<span class="t">${esc(G.typed).replace(c.r,r)}</span>`+car;
+  s.classList.toggle('long',G.typed.length+c.r.length>14);s.classList.toggle('stale',G.stale);
+  $('cnt').textContent=c.found.length;
+  $('found').innerHTML=c.found.map(w=>`<span class="chip" data-w="${esc(w)}">${esc(w)}</span>`).reverse().join('');
+}
+function say(m,k){$('msg').textContent=m;$('msg').className=k||''}
+function key(k){
+  if(!G||G.view!=='play')return;
+  if(k==='enter')return submit();
+  if(k==='back'){G.typed=G.typed.slice(0,-1);G.stale=false}
+  else if(k==='clear'){G.typed='';G.stale=false}
+  else{if(G.stale){G.typed='';G.stale=false}if(G.typed.length<24)G.typed+=k;if($('msg').className==='no')say('')}
+  paint();
+}
+function submit(){
+  const c=cur(),{t,r}=c,x=G.typed;if(!x||G.stale)return;
+  // líka í lagi að skrifa allt orðið þótt runan sé komin í reitinn
+  const tries=t==='i'?[x]:[t==='b'?r+x:x+r,...(fits(x,t,r)?[x]:[])];
+  const no=(m,bad)=>{G.stale=true;if(bad&&!c.bad.includes(bad))c.bad.push(bad);say(m,'no');paint();const s=$('slot');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')};
+  if(!fits(tries[0],t,r))return no(x===r?'Orðið þarf að vera lengra en runan':`Það vantar „${r}“ í orðið`);
+  let other=null,dup=null;
+  for(const w of tries){
+    const all=lookup(w),ok=all.filter(o=>o.c==='*'||G.cls.includes(o.c)),fresh=ok.find(o=>!c.found.includes(o.base));
+    if(fresh){c.found.push(fresh.base);G.typed='';say(fresh.base===w?w:`${w} (${fresh.base})`,'ok');paint();$('found').firstChild.classList.add('new');$('found').scrollTop=0;if(!G.sec)tick0();return}
+    if(ok.length)dup??=ok[0].base;else if(all.length)other??=[w,all[0].c];
+  }
+  if(dup)return no(`„${dup}“ er þegar komið`);
+  if(other)return no(`„${other[0]}“ er ${CLS[other[1]]}, hér gilda bara nafnorð`);
+  no(`„${tries[0]}“ er ekki á listanum`,tries[0]);
+}
+function keyboard(){
+  const L=[[...'áéýúíóö'],[...'ertyuiopð'],[...'asdfghjklæ'],[...'þxvbnm']],c=cur();
+  const b=(k,h,cl='',l='')=>`<button data-k="${k}" class="${cl}"${l?` aria-label="${l}"`:''}>${h}</button>`;
+  $('kb').innerHTML=L.map((r,i)=>`<div class="${i?'':'acc'}">${r.map(k=>b(k,k)).join('')}${i===3?b('back','⌫','w','Eyða staf'):''}</div>`).join('')+`<div>${b('clear','Hreinsa','clr')}${c.t==='i'?b(c.r,c.r,'run','Setja inn '+c.r):''}${b('enter','Staðfesta','go')}</div>`;
+}
+let rep=0;const stop=()=>{clearTimeout(rep);clearInterval(rep)};
+$('kb').addEventListener('pointerdown',e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;e.preventDefault();key(k);if(k==='back'){stop();rep=setTimeout(()=>{rep=setInterval(()=>key('back'),70)},400)}});
+for(const v of['pointerup','pointercancel','blur'])addEventListener(v,stop);
+$('kb').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.k;if(k&&e.detail===0)key(k)}); // skjálesarar
+let dead=false;
+addEventListener('keydown',e=>{
+  if(!G||G.view!=='play'||e.metaKey||(e.ctrlKey&&!e.altKey))return;
+  if(e.key==='Dead'){dead=true;return}
+  let k=e.key.length===1?e.key.toLowerCase():e.key;
+  if(k==='Enter'||k==='Backspace'){if(k==='Enter'&&e.target.id==='end')return;e.preventDefault();return key(k==='Enter'?'enter':'back')}
+  if(k==='´'||k==="'"){dead=true;return}
+  if(/^[a-záéíóúýðþæö]$/.test(k)){if(dead)k=({a:'á',e:'é',i:'í',o:'ó',u:'ú',y:'ý'})[k]||k;dead=false;e.preventDefault();key(k);const q=[...$('kb').querySelectorAll('button')].find(b=>b.dataset.k===k);if(q){q.classList.add('hit');setTimeout(()=>q.classList.remove('hit'),110)}}
+});
+function finish(){clearInterval(timer);G.typed='';G.stale=false;say('');G.view='round';view()}
+$('end').onclick=finish;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G?.view==='play'&&G.sec){G.view='pause';view()}});
+
+/* ---------- niðurstöður ---------- */
+function missed(c){
+  const a=rows.filter(r=>r.s&&G.cls.includes(r.c)).map(r=>({w:base(r),i:r.i})).filter(o=>fits(o.w,c.t,c.r)&&!c.found.includes(o.w)&&!/[cqwz]/.test(o.w)); // c, q, w og z eru ekki á skjályklaborðinu
+  a.sort((x,y)=>Math.log(x.i+30)+x.w.length*.18-Math.log(y.i+30)-y.w.length*.18);
+  return[...new Set(a.map(o=>o.w))];
+}
+const total=()=>G.rounds.reduce((a,c)=>a+c.found.length,0);
+const shareText=()=>`Runa ${G.daily?G.day.split('-').reverse().join('.'):'– frjáls leikur'}\n`+G.rounds.map(c=>`${show(c.t,c.r)}  ${c.found.length}`).join('\n')+`\nSamtals ${ord(total())}`;
+const chips=(a,k)=>`<div class="chips">${a.map(w=>k?`<button data-f="${k}" data-w="${esc(w)}" aria-pressed="${flags[k].includes(w)}">${esc(w)}</button>`:`<span class="chip">${esc(w)}</span>`).join('')}</div>`;
+function results(){
+  const el=$('resin');
+  if(G.view==='round'){
+    const c=cur(),all=missed(c).filter(w=>!flags.cut.includes(w)),m=all.slice(0,14);
+    el.innerHTML=`<p class="lead">${G.cls==='n'?'Nafnorð':'Orð'} sem ${TXT[c.t]} „${esc(c.r)}“</p><p><span class="score">${c.found.length}</span> orð</p>
+    <button class="big alt" id="next">${G.k<2?'Næsta lota':'Sjá úrslit'}</button>
+    ${c.found.length?`<section class="sec"><h2>Þú fannst</h2>${chips(c.found)}</section>`:''}
+    ${m.length?`<section class="sec"><h2>Þú hefðir getað náð</h2><p class="dim">Algeng orð sem þú misstir af. ${all.length>m.length?`Hér eru ${m.length} af ${all.length}. `:''}Ýttu á orð sem þér finnst ekki eiga heima í leiknum.</p>${chips(m,'cut')}</section>`:''}
+    ${c.bad.length?`<section class="sec"><h2>Ekki samþykkt</h2><p class="dim">Ýttu á orð sem ætti að gilda. Það gildir þá næst hjá þér.</p>${chips(c.bad,'add')}</section>`:''}`;
+    $('next').onclick=()=>{if(G.k<2){G.k++;G.view='cover'}else{G.view='final';save()}view()};
+  }else{
+    const mx=Math.max(1,...G.rounds.map(c=>c.found.length)),lw=G.rounds.flatMap(c=>c.found).sort((a,b)=>b.length-a.length)[0],nf=flags.add.length+flags.cut.length;
+    el.innerHTML=`<p class="lead">${G.daily?'Leikur dagsins':'Frjáls leikur'}</p><p><span class="score">${total()}</span> orð samtals${G.rec?', nýtt met':''}</p>
+    <section class="sec">${G.rounds.map(c=>`<div class="row"><span>${esc(show(c.t,c.r))}</span><span style="width:${c.found.length/mx*100}%">${c.found.length}</span></div>`).join('')}</section>
+    ${lw?`<p>Lengsta orðið: <b>${esc(lw)}</b></p>`:''}
+    <button class="big" id="copy">Afrita úrslit</button><button class="big alt" id="again">Nýr frjáls leikur</button><button class="quiet" id="tohome">Á forsíðu</button>
+    ${nf?`<section class="sec"><p class="dim">Þú hefur merkt ${ord(nf)} sem ætti að bæta við eða fjarlægja.</p><button class="quiet" id="cpf">Afrita ábendingar</button></section>`:''}`;
+    const cp=(b,t)=>b.onclick=async()=>{const o=b.textContent;try{await navigator.clipboard.writeText(t());b.textContent='Afritað'}catch{b.textContent='Tókst ekki að afrita'}setTimeout(()=>b.textContent=o,1500)};
+    cp($('copy'),shareText);if(nf)cp($('cpf'),()=>`Bæta við: ${flags.add.join(', ')||'ekkert'}\nFjarlægja: ${flags.cut.join(', ')||'ekkert'}`);
+    $('again').onclick=()=>start(false);$('tohome').onclick=()=>{G=null;view()};
+  }
+}
+$('resin').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const a=flags[b.dataset.f],w=b.dataset.w,i=a.indexOf(w);i<0?a.push(w):a.splice(i,1);b.setAttribute('aria-pressed',i<0);store.set('flags',flags)});
+const bkey=(c,s)=>'best-'+c+s;
+function save(){
+  if(G.daily)return store.set('daily',G);
+  const k=bkey(G.cls,G.sec),b=store.get(k,0);if(total()>b){G.rec=b>0;store.set(k,total())}
+}
+function home(){
+  drawHero();if(!runs.b)return;
+  const d=store.get('daily',null),done=d?.day===today();
+  $('daily').disabled=$('free').disabled=false;
+  $('daily').textContent=done?`Leikur dagsins: ${ord(d.rounds.reduce((a,c)=>a+c.found.length,0))}. Sjá úrslit`:'Leikur dagsins';
+  $('daily').onclick=()=>{if(done){G=d;G.view='final';view()}else start(true)};
+  best();
+}
+function best(){const c=document.querySelector('[name=cls]:checked').value,s=document.querySelector('[name=sec]:checked').value,b=store.get(bkey(c,s),0);$('best').textContent=b?`Metið þitt með þessum stillingum: ${ord(b)}`:'Þrjár lotur: byrjar á, inniheldur, endar á.'}
+$('free').onclick=()=>start(false);
+const opt=store.get('opt',null);if(opt)for(const n of['cls','sec'])for(const i of document.getElementsByName(n))i.checked=i.value===opt[n];
+$('home').addEventListener('change',()=>{store.set('opt',{cls:document.querySelector('[name=cls]:checked').value,sec:document.querySelector('[name=sec]:checked').value});best()});
+const ro=new ResizeObserver(()=>{if(!G)drawHero();else if(['cover','play','pause'].includes(G.view))G.sec?showTime():drawBand(Math.min(1,cur().found.length/20))});ro.observe(document.body);
+hot?.snapshot?.(()=>({G}));
+const boot=d=>{drawHero();load().then(()=>{if(d?.G){G=d.G;if(G.view==='play')G.view='pause'}view()}).catch(()=>{$('daily').textContent='Ekki tókst að sækja orðin. Endurhladdu síðuna.'})};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
