@@ -96,7 +96,7 @@ label input{position:absolute;opacity:0;inset:0}
 <p class="dim">Hver stafur í orðinu gefur eitt stig, talið í grunnmynd þess. Í lok lotu bætast við 5 stig fyrir hvert prósent sem þú náðir af öllum gildum orðum.</p>
 <p class="dim">Orðin eru úr <a href="https://bin.arnastofnun.is">Beygingarlýsingu íslensks nútímamáls</a>, Stofnun Árna Magnússonar í íslenskum fræðum. Höfundur og ritstjóri: Kristín Bjarnadóttir. Listinn er síaður eftir orðtíðni úr Icegrams frá <a href="https://github.com/mideind">Miðeind</a> og er með leyfinu <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.is">CC BY-SA 4.0</a>.</p>
 <p class="dim">Leikurinn er opinn hugbúnaður með leyfinu AGPL-3.0. <a href="https://github.com/bjarnij/runa">Kóðinn er á GitHub</a>.</p>
-<p class="dim">Við teljum heimsóknir og hve margir byrja og klára leik með <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>. Það notar ekki vafrakökur og vistar ekki IP-tölur. Orðin sem þú skrifar, stigin og stillingarnar fara aldrei úr vafranum þínum.</p>
+<p class="dim">Við teljum heimsóknir og hve oft leikur er byrjaður og kláraður með <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>. Það notar ekki vafrakökur og vistar ekki IP-tölur. Orðin sem þú skrifar, stigin og stillingarnar fara aldrei úr vafranum þínum.</p>
 </div></main>
 
 <main id="play" hidden>
@@ -205,7 +205,7 @@ function drawBand(f){ // f = hlutfall sem er óraknað
    Aldrei senda orð sem spilarar skrifa. */
 const TELJA_A='bjarnij.github.io';
 if(location.hostname===TELJA_A){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter='https://runa.goatcounter.com/count';document.head.append(g)}
-const telja=(path,title)=>{try{window.goatcounter?.count?.({path,title,event:true})}catch{}}; // má aldrei trufla leikinn
+const telja=(path,title)=>{try{window.goatcounter?.count?.({path,title,event:true,no_session:true})}catch{}}; // no_session: hver spilun telst, ekki bara hver spilari. Má aldrei trufla leikinn
 
 /* ---------- leikur ---------- */
 let G=null,timer=0,last=0;
