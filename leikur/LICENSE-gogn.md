@@ -2,7 +2,7 @@
 
 Skrárnar `ord.csv`, `mynstur.json` og `runur.json` eru með leyfinu
 [Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/).
-MIT-leyfið á kóðanum nær ekki til þeirra.
+AGPL-3.0 leyfið á kóðanum nær ekki til þeirra.
 
 ## Heimild
 

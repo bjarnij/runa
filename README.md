@@ -18,7 +18,7 @@ venv/bin/python gagnavinnsla/3_byggja_lista.py leikur
 Mörkin og handvirku listarnir (`BAETA`, `FJARLAEGJA`) eru efst í `3_byggja_lista.py`.
 
 ## Leyfi
-- **Kóðinn** er með [MIT-leyfinu](LICENSE).
+- **Kóðinn** er með [GNU AGPL-3.0](LICENSE) (`AGPL-3.0-only`). © 2026 Bjarni Þór Jónsson. Þú mátt nota hann og breyta honum, en ef þú dreifir breyttri útgáfu eða rekur hana á vefnum þarf kóðinn þinn að vera opinn með sama leyfi.
 - **Orðagögnin** (`ord.csv`, `mynstur.json` og `runur.json` í `leikur/`) eru með [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Þau eru unnin úr [Beygingarlýsingu íslensks nútímamáls](https://bin.arnastofnun.is), Stofnun Árna Magnússonar í íslenskum fræðum. Höfundur og ritstjóri: Kristín Bjarnadóttir. Gögnunum hefur verið breytt, sjá [LICENSE-gogn.md](leikur/LICENSE-gogn.md).
 
 Orðtíðni er úr [Icegrams](https://github.com/mideind/Icegrams) frá Miðeind ehf. (MIT), sem byggir á Risamálheildinni.
