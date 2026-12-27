@@ -9,7 +9,7 @@ const gildi=fs.readFileSync('src/gildi.txt','utf8');
 const html=fs.readFileSync('../leikur/index.html','utf8');
 const buti=html.slice(html.indexOf('/* ---------- orðalisti'),html.indexOf('/* ---------- prjón'));
 const saekja=async f=>{const t=fs.readFileSync('../leikur/'+f,'utf8');return{ok:true,text:async()=>t,json:async()=>JSON.parse(t)}};
-const L=new Function('fetch','flags',buti+';return{load,count,common,cshare,gamePts,isRare,runs}')(saekja,{add:[],cut:[]});
+const L=new Function('fetch',buti+';return{load,count,common,cshare,gamePts,isRare,runs}')(saekja);
 await L.load();
 const dagar=n=>new Date(Date.UTC(2026,11,26)+n*864e5).toISOString().slice(0,10);
 
