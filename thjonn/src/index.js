@@ -4,28 +4,36 @@
 //   DELETE /stig   {id,lykill}         spilari eyðir eigin færslu
 import gildi from './gildi.txt';
 import{reikna,dagurIBodi,dagnumer,hreinsaNafn,GEYMA_DAGA}from'./stig.js';
-const EFSTU=10,MAX_A_DAG=2000,MAX_BODY=8000;
+const EFSTU=10,MAX_A_DAG=500,MAX_BODY=8000;
 const hakka=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 
 async function tafla(env,dagur){
-  const[a,b]=await env.DB.batch([
-    env.DB.prepare('SELECT id,nafn,stig,ord FROM stig WHERE dagur=? ORDER BY stig DESC,id LIMIT ?').bind(dagur,EFSTU),
-    env.DB.prepare('SELECT COUNT(*) n FROM stig WHERE dagur=?').bind(dagur)]);
-  return{dagur,efstu:a.results,fjoldi:b.results[0].n};
+  const{results}=await env.DB.prepare('SELECT id,nafn,stig,ord FROM stig WHERE dagur=? ORDER BY stig DESC,id LIMIT ?').bind(dagur,EFSTU).all();
+  return{dagur,efstu:results};
+}
+// IPv6: heimili fær heilt /64 net, svo fyrri helmingur tölunnar er lykillinn. Annars dugar að skipta um tölu
+export function netlykill(ip){
+  if(!ip?.includes(':'))return ip||'?';
+  const[a,b]=ip.split('::'),h=a?a.split(':'):[],s=b?b.split(':'):[];
+  if(b!==undefined)while(h.length+s.length<8)h.push('0');
+  return[...h,...s].slice(0,4).map(x=>parseInt(x,16)||0).map(x=>x.toString(16)).join(':');
 }
 async function lesa(req){
+  if(!(+req.headers.get('Content-Length')<=MAX_BODY))return null;
   const t=await req.text();if(t.length>MAX_BODY)return null;
   try{const d=JSON.parse(t);return d&&typeof d==='object'?d:null}catch{return null}
 }
 async function svara(req,env){
   const u=new URL(req.url),leid=req.method+' '+u.pathname;
+  const lykillIp=netlykill(req.headers.get('CF-Connecting-IP')),hamla=async b=>(await b.limit({key:lykillIp})).success;
+  const OF=[429,{villa:'Of margar tilraunir. Reyndu aftur eftir mínútu'}];
   if(leid==='GET /tafla'){
+    if(!await hamla(env.LESTUR))return OF;
     const dagur=u.searchParams.get('dagur')||'';
     return dagnumer(dagur)===null?[400,{villa:'Rangur dagur'}]:[200,await tafla(env,dagur)];
   }
   if(leid!=='POST /stig'&&leid!=='DELETE /stig')return[404,{villa:'Fannst ekki'}];
-  const{success}=await env.HAMLA.limit({key:req.headers.get('CF-Connecting-IP')||'?'});
-  if(!success)return[429,{villa:'Of margar tilraunir. Reyndu aftur eftir mínútu'}];
+  if(!await hamla(env.HAMLA))return OF;
   const d=await lesa(req);if(!d)return[400,{villa:'Ógild gögn'}];
 
   if(req.method==='DELETE'){
@@ -36,17 +44,17 @@ async function svara(req,env){
   if(typeof d.dagur!=='string'||!dagurIBodi(d.dagur))return[400,{villa:'Leikur þessa dags er liðinn'}];
   const n=hreinsaNafn(d.nafn);if(n.villa)return[400,n];
   const r=reikna(gildi,d.dagur,d.lotur);if(!r)return[400,{villa:'Ógild gögn'}];
+  if(r.villa)return[400,r];
   if(!r.stig)return[400,{villa:'Engin stig til að skrá'}];
   const lykill=crypto.randomUUID();
-  // Skilyrðið er í sömu skipun svo tvær beiðnir í einu komist ekki fram hjá því
-  const i=await env.DB.prepare('INSERT INTO stig (dagur,nafn,nafn_lykill,stig,ord,eydilykill) SELECT ?1,?2,?3,?4,?5,?6 WHERE (SELECT COUNT(*) FROM stig WHERE dagur=?1)<?7 ON CONFLICT DO NOTHING')
-    .bind(d.dagur,n.nafn,n.lykill,r.stig,r.ord,await hakka(lykill),MAX_A_DAG).run();
-  if(!i.meta.changes){
-    const til=await env.DB.prepare('SELECT 1 FROM stig WHERE dagur=? AND nafn_lykill=?').bind(d.dagur,n.lykill).first();
-    return til?[409,{villa:'Þetta gælunafn er frátekið í dag'}]:[503,{villa:'Taflan er full í dag'}];
-  }
+  const i=await env.DB.prepare('INSERT INTO stig (dagur,nafn,nafn_lykill,stig,ord,eydilykill) VALUES (?,?,?,?,?,?) ON CONFLICT DO NOTHING')
+    .bind(d.dagur,n.nafn,n.lykill,r.stig,r.ord,await hakka(lykill)).run();
+  if(!i.meta.changes)return[409,{villa:'Þetta gælunafn er frátekið í dag'}];
   const id=i.meta.last_row_id;
+  // Full tafla lokar engan úti, lægstu færslurnar víkja
+  await env.DB.prepare('DELETE FROM stig WHERE id IN (SELECT id FROM stig WHERE dagur=? ORDER BY stig DESC,id LIMIT -1 OFFSET ?)').bind(d.dagur,MAX_A_DAG).run();
   const s=await env.DB.prepare('SELECT COUNT(*) n FROM stig WHERE dagur=?1 AND (stig>?2 OR (stig=?2 AND id<?3))').bind(d.dagur,r.stig,id).first();
+  if(s.n>=MAX_A_DAG)return[400,{villa:'Stigin duga ekki á töfluna í dag'}];
   return[201,{id,lykill,stig:r.stig,ord:r.ord,saeti:s.n+1,...await tafla(env,d.dagur)}];
 }
 export default{

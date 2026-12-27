@@ -3,6 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import{reikna,dagurIBodi,dagnumer,hreinsaNafn}from'./src/stig.js';
+import{register}from'node:module';
+register('data:text/javascript,'+encodeURIComponent('export async function load(u,c,n){return u.endsWith(".txt")?{format:"module",source:"export default 0",shortCircuit:true}:n(u,c)}'));
+const{netlykill}=await import('./src/index.js');
 const gildi=fs.readFileSync('src/gildi.txt','utf8');
 
 // Sjálfur stigakóði leiksins, tekinn beint úr index.html
@@ -23,8 +26,8 @@ test('þjónn og leikur reikna sömu stig',()=>{
       const c={t,r,found:[],n:l.length-2};
       if(n%25===0)assert.equal(L.count(t,r,'n').n,c.n,r);
       const ord=l.slice(2).map(w=>w.replace(/[*+]$/,'')),alg=L.common(c,g).map(o=>o.w);
-      const valin=hlutfall===1&&alg.length<=60?alg:ord.filter(()=>rnd()<hlutfall);
-      c.found=[...new Set(valin)].slice(0,60);
+      const valin=hlutfall===1&&alg.length<=40?alg:ord.filter(()=>rnd()<hlutfall);
+      let s=0;c.found=[...new Set(valin)].slice(0,40).filter(w=>(s+=w.length-r.length)<=400);
       c.step=Math.floor(L.cshare(c,g)/10+1e-9)*10;g.rounds.push(c);
     }
     assert.equal(reikna(gildi,dagar(n),g.rounds.map(c=>c.found)).stig,L.gamePts(g),dagar(n));
@@ -34,8 +37,14 @@ test('uppspuni og tvítekning gefa ekkert',()=>{
   const a=reikna(gildi,'2026-12-27',[['dagur'],[],[]]);
   assert.deepEqual(reikna(gildi,'2026-12-27',[['dagur','dagur','daxxx','eldur'],['x'],['']]),a);
   assert.equal(reikna(gildi,'2026-12-27',[['a'],[]]),null);
-  assert.equal(reikna(gildi,'2026-12-27',[Array(61).fill('dagur'),[],[]]),null);
+  assert.ok(reikna(gildi,'2026-12-27',[Array(41).fill('dagur'),[],[]]).villa);
+  assert.ok(reikna(gildi,'2026-12-27',[Array(20).fill('dagsetningarvandamálin'+'n'.repeat(6)),[],[]]).villa);
   assert.equal(reikna(gildi,'2026-12-27',[[1],[],[]]),null);
+});
+test('IPv6 talið eftir /64 neti',()=>{
+  assert.equal(netlykill('2001:db8:1:1::5'),netlykill('2001:0db8:1:1:aaaa:b:c:d'));
+  assert.notEqual(netlykill('2001:db8:1:1::5'),netlykill('2001:db8:1:2::5'));
+  assert.equal(netlykill('1.2.3.4'),'1.2.3.4');assert.equal(netlykill('::1'),'0:0:0:0');assert.equal(netlykill(null),'?');
 });
 test('dagar',()=>{
   assert.equal(dagnumer('2026-12-27'),1);assert.equal(dagnumer('2027-02-30'),null);assert.equal(dagnumer("' OR 1"),null);
@@ -43,7 +52,7 @@ test('dagar',()=>{
   assert.deepEqual(['2026-12-26','2026-12-27','2026-12-28','2026-12-29','2026-12-30'].map(d=>dagurIBodi(d,nu)),[false,true,true,true,false]);
 });
 test('gælunöfn',()=>{
-  for(const n of['Bjarni','Þóra','Sigga 7','Ævar_Örn','Víkingur','Tóta','Ásta-Lóa','Hórun'])assert.ok(hreinsaNafn(n).nafn,n);
-  for(const n of['a','','123','<b>x</b>','x@y.is','þetta er allt of langt nafn','F u c k','fokk 1','h0ra','Hóra','Hitler',null,'аbв'])assert.ok(hreinsaNafn(n).villa,String(n));
+  for(const n of['Bjarni','Þóra','Sigga 7','Ævar_Örn','Víkingur','Tóta','Ásta-Lóa','Hórun','Skúli','Porri','Melkorka','Tinna','Hrafntinna','Assa','Friða','Kári','Ísis Lóa'])assert.ok(hreinsaNafn(n).nafn,n);
+  for(const n of['a','','123','<b>x</b>','x@y.is','þetta er allt of langt nafn','F u c k','fokk 1','h0ra','Hóra','Hitler','negrar','Hóruungi','typpalingur','F.O.K.K','SS 88',null,'аbв'])assert.ok(hreinsaNafn(n).villa,String(n));
   assert.equal(hreinsaNafn('  JÓN   J ').lykill,'jón j');
 });
