@@ -3,3 +3,7 @@ venv/
 __pycache__/
 # Milliskrár úr gagnavinnslu
 *.pkl
+# Stigaþjónn
+node_modules/
+.wrangler/
+.dev.vars

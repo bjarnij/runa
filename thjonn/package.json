@@ -1,0 +1,13 @@
+{
+  "name": "runa-stigatafla",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "prof": "node --test prof.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  }
+}

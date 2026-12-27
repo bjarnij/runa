@@ -1,0 +1,23 @@
+name = "runa-stig"
+main = "src/index.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+[vars]
+UPPRUNI = "https://bjarnij.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "runa-stig"
+# Kemur frá „wrangler d1 create runa-stig“
+database_id = "a26c2239-1670-49aa-b9ef-b77c704dbacf"
+migrations_dir = "migrations"
+
+# IP-talan er bara notuð sem lykill í talningu hjá Cloudflare. Við geymum hana hvergi.
+[[ratelimits]]
+name = "HAMLA"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+[triggers]
+crons = ["17 4 * * *"]

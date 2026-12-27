@@ -80,6 +80,9 @@ label input{position:absolute;opacity:0;inset:0}
 .score{font-size:76px;line-height:.95;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .sec{display:grid;gap:9px}
+.tafla{list-style:none;margin:0;padding:0;display:grid;gap:4px}.tafla li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:6px;background:var(--deep);border-radius:8px;padding:7px 12px}.tafla li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tafla .eg{background:var(--wool);color:var(--deep);font-weight:700}
+#senda{display:flex;gap:8px}#senda input{flex:1;font:inherit;font-size:18px;min-height:50px;padding:0 14px;border:0;border-radius:10px;background:var(--deep);color:var(--wool);box-shadow:inset 0 0 0 2px var(--key)}#senda input::placeholder{color:var(--dim)}#senda input:focus-visible{outline:3px solid var(--wool)}#senda button{min-height:50px;padding:0 20px}#senda button:disabled{opacity:.55}
+.villa{color:#ffc4bb}.villa:empty{display:none}
 #about h1,#setup h1{font-size:28px}
 .txt{display:grid;gap:4px;font-size:16px}
 .chips button{background:var(--key);min-height:44px;padding:4px 12px;font-weight:500;font-size:16px}
@@ -113,7 +116,7 @@ label input{position:absolute;opacity:0;inset:0}
 <section class="txt"><h2>Stigin</h2><p>Hver stafur í orðinu gefur eitt stig, talið í grunnmynd þess. Gilt orð sem telst ekki algengt fær ✦ og 3 aukastig. Þú færð líka 5 aukastig fyrir hver 10% af algengu orðunum og 50 þegar þú nærð þeim öllum. Í lok lotu bætast við 5 stig fyrir hvert prósent sem þú náðir af öllum gildum orðum.</p></section>
 <section class="txt"><h2>Hvaðan orðin koma</h2><p>Orðin eru úr <a href="https://bin.arnastofnun.is">Beygingarlýsingu íslensks nútímamáls</a>, Stofnun Árna Magnússonar í íslenskum fræðum. Höfundur og ritstjóri: Kristín Bjarnadóttir. Listinn er síaður eftir orðtíðni úr Icegrams frá <a href="https://github.com/mideind">Miðeind</a> og er með leyfinu <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.is">CC BY-SA 4.0</a>.</p></section>
 <section class="txt"><h2>Kóðinn</h2><p>Leikurinn er opinn hugbúnaður með leyfinu AGPL-3.0. <a href="https://github.com/bjarnij/runa">Kóðinn er á GitHub</a>.</p></section>
-<section class="txt"><h2>Persónuvernd</h2><p>Við teljum heimsóknir og hve oft leikur er byrjaður og kláraður og hvaða lotur eru spilaðar með <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>. Það notar ekki vafrakökur og vistar ekki IP-tölur. Orðin sem þú skrifar, stigin og stillingarnar fara aldrei úr vafranum þínum.</p></section>
+<section class="txt"><h2>Persónuvernd</h2><p>Við teljum heimsóknir og hve oft leikur er byrjaður og kláraður og hvaða lotur eru spilaðar með <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>. Það notar ekki vafrakökur og vistar ekki IP-tölur. <span id="priv-an">Orðin sem þú skrifar, stigin og stillingarnar fara aldrei úr vafranum þínum.</span><span id="priv-med">Orðin sem þú skrifar, stigin og stillingarnar fara ekki úr vafranum þínum nema þú sendir stigin þín á stigatöflu dagsins. Þá sendir leikurinn gælunafnið og orðin sem þú fannst. Þjónninn reiknar stigin úr orðunum en geymir þau ekki, bara gælunafnið, daginn, stigin og fjölda orða. Færslunni er eytt sjálfkrafa eftir 30 daga og þú getur eytt henni sjálfur á úrslitaskjánum sama dag. Taflan er hýst hjá <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, sem sér IP-töluna þína þegar taflan er sótt, en við geymum hana ekki.</span></p></section>
 <button class="quiet" data-back>Til baka</button>
 </div></main>
 
@@ -285,6 +288,52 @@ function confetti(){
 const TELJA_A='bjarnij.github.io';
 if(location.hostname===TELJA_A){const g=document.createElement('script');g.async=true;g.src='https://gc.zgo.at/count.js';g.dataset.goatcounter='https://runa.goatcounter.com/count';document.head.append(g)}
 const telja=(path,title)=>{try{window.goatcounter?.count?.({path,title,event:true,no_session:true})}catch{}}; // no_session: hver spilun telst, ekki bara hver spilari. Má aldrei trufla leikinn
+
+/* ---------- stigatafla dagsins ----------
+   Tóm slóð = engin tafla. Ekkert er sent nema spilarinn ýti sjálfur á „Senda“. Þjónninn er í thjonn/ */
+const TAFLA_A={[TELJA_A]:'https://runa-stig.runa-stigatafla.workers.dev','127.0.0.1':'http://127.0.0.1:8787','localhost':'http://localhost:8787'}[location.hostname]||'';
+$(TAFLA_A?'priv-an':'priv-med').remove();
+let nyklarad=false; // leik dagsins var að ljúka, svo fagna má meti
+async function thjonn(leid,body,method='POST'){
+  const r=await fetch(TAFLA_A+leid,{...(body?{method,body:JSON.stringify(body),headers:{'Content-Type':'application/json'}}:{}),signal:AbortSignal.timeout(8000)});
+  const d=await r.json();if(!r.ok)throw Object.assign(Error(d.villa),{villa:d.villa});return d;
+}
+async function tafla(){
+  const g=G,el=$('tafla');if(!el)return;const fagna=nyklarad;nyklarad=false;
+  el.innerHTML='<h2>Stigatafla dagsins</h2><p class="dim">Sæki töfluna…</p>';
+  let d=null;try{d=await thjonn('/tafla?dagur='+g.day)}catch{}
+  const met=fagna&&d?.efstu[0]&&gamePts(g)>d.efstu[0].stig;
+  if(met||(fagna&&!d&&g.rec))confetti(); // næst ekki í þjóninn: miða við eigið met
+  if(el.isConnected)synaToflu(el,g,d,met?'Þú slóst hæsta metið í dag!':'');
+}
+function synaToflu(el,g,d,msg){
+  const m=g.skrad,i=m&&d?d.efstu.findIndex(x=>x.id===m.id):-1;
+  el.innerHTML=`<h2>Stigatafla dagsins</h2>${!d?'<p class="dim">Ekki náðist samband við stigatöfluna.</p><button class="quiet" id="aftur">Reyna aftur</button>'
+    :d.efstu.length?`<ol class="tafla">${d.efstu.map((x,k)=>`<li${k===i?' class="eg"':''}><span>${k+1}.</span><span>${esc(x.nafn)}</span><b>${x.stig}</b></li>`).join('')}</ol>`:'<p>Enginn er kominn á töfluna í dag. Þú getur orðið fyrst.</p>'}
+    ${msg?`<p class="full">${esc(msg)}</p>`:''}
+    ${m&&d&&i<0?`<p>Þú lentir í ${m.saeti}. sæti með ${m.stig} stig.</p>`:''}
+    ${m&&m.stig<gamePts(g)?`<p class="dim">Þú fékkst ${m.stig} stig á töflunni, því orð sem þú bættir sjálfur við gilda ekki þar.</p>`:''}
+    ${!d?'':m?'<button class="quiet" id="eyda">Eyða færslunni minni</button>':gamePts(g)?`<form id="senda"><input id="nafn" aria-label="Gælunafn" placeholder="Gælunafn" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(store.get('nafn',''))}"><button class="alt">Senda</button></form>
+    <p class="dim">Gælunafnið sjá allir. Notaðu ekki fullt nafn.</p>`:''}
+    <p class="villa" id="tvilla" role="alert"></p>`;
+  const villa=e=>{$('tvilla').textContent=e.villa||'Ekki náðist samband. Reyndu aftur.'};
+  const geyma=()=>{if(store.get('daily',null)?.day===g.day)store.set('daily',g)};
+  if($('aftur'))$('aftur').onclick=tafla;
+  if($('eyda'))$('eyda').onclick=async e=>{
+    e.target.disabled=true;
+    try{await thjonn('/stig',{id:m.id,lykill:m.lykill},'DELETE')}catch(x){if(!/fannst ekki/.test(x.villa)){e.target.disabled=false;return villa(x)}}
+    delete g.skrad;geyma();if(el.isConnected)tafla();
+  };
+  if($('senda'))$('senda').onsubmit=async e=>{
+    e.preventDefault();const b=e.target.querySelector('button'),nafn=$('nafn').value.trim();if(b.disabled)return;
+    b.disabled=true;$('tvilla').textContent='';
+    try{
+      const r=await thjonn('/stig',{dagur:g.day,nafn,lotur:g.rounds.map(c=>c.found.slice(0,60))});
+      g.skrad={id:r.id,lykill:r.lykill,stig:r.stig,saeti:r.saeti};store.set('nafn',nafn);geyma();
+      if(el.isConnected)synaToflu(el,g,r,r.saeti===1?'Þú ert í fyrsta sæti!':'');
+    }catch(x){b.disabled=false;if(el.isConnected)villa(x)}
+  };
+}
 
 /* ---------- leikur ---------- */
 let G=null,timer=0,last=0,clock=false,page=''; // page: undirsíða forsíðunnar, 'setup' eða 'about'
@@ -469,7 +518,7 @@ addEventListener('keydown',e=>{
   if(/^[a-záéíóúýðþæö]$/.test(k)){if(dead)k=({a:'á',e:'é',i:'í',o:'ó',u:'ú',y:'ý'})[k]||k;dead=false;e.preventDefault();key(k);const q=[...$('kb').querySelectorAll('button')].find(b=>b.dataset.k===k);if(q){q.classList.add('hit');setTimeout(()=>q.classList.remove('hit'),110)}}
 });
 const VEL=50; // hlutfall algengra orða í lotu sem telst mjög vel gert
-function finish(){clearInterval(timer);G.typed='';G.stale=false;say('');G.view='round';view();const c=cur();if(cshare(c,G)>=VEL&&c.full==null)confetti()}
+function finish(){clearInterval(timer);G.typed='';G.stale=false;say('');G.view='round';view();const c=cur();if(cshare(c,G)>=(TAFLA_A&&G.daily?100:VEL)&&c.full==null)confetti()}
 $('end').onclick=finish;
 document.addEventListener('visibilitychange',()=>{if(G?.view!=='play')return;if(!G.sec)run(!document.hidden);else if(document.hidden){G.view='pause';view()}});
 
@@ -501,12 +550,14 @@ function results(){
     const mx=Math.max(1,...G.rounds.map(c=>roundPts(c,G))),lw=G.rounds.flatMap(c=>c.found).sort((a,b)=>b.length-a.length)[0],nf=flags.add.length+flags.cut.length;
     el.innerHTML=`<p class="lead">${G.daily?'Leikur dagsins':'Frjáls leikur'}</p><p><span class="score">${gamePts(G)}</span> stig${G.rec?', nýtt met':''}</p><p>${ord(total())} samtals</p>
     <section class="sec">${G.rounds.map(c=>`<div class="row"><span>${esc(show(c.t,c.r))}</span><span style="width:${roundPts(c,G)/mx*100}%">${roundPts(c,G)} stig</span></div>`).join('')}</section>
+    ${TAFLA_A&&G.daily?'<section class="sec" id="tafla"></section>':''}
     ${recap(G.rounds)}
     ${lw?`<p>Lengsta orðið: <b>${esc(lw)}</b></p>`:''}
     <button class="big" id="copy">Afrita úrslit</button><button class="big alt" id="again">Nýr frjáls leikur</button><button class="quiet" id="tohome">Á forsíðu</button>
     ${nf?`<section class="sec"><p class="dim">Þú hefur merkt ${ord(nf)} sem ætti að bæta við eða fjarlægja.</p><button class="quiet" id="cpf">Afrita ábendingar</button></section>`:''}`;
     const cp=(b,t)=>b.onclick=async()=>{const o=b.textContent;try{await navigator.clipboard.writeText(t());b.textContent='Afritað'}catch{b.textContent='Tókst ekki að afrita'}setTimeout(()=>b.textContent=o,1500)};
     cp($('copy'),shareText);if(nf)cp($('cpf'),()=>`Bæta við: ${flags.add.join(', ')||'ekkert'}\nFjarlægja: ${flags.cut.join(', ')||'ekkert'}`);
+    tafla();
     $('again').onclick=()=>start(false);$('tohome').onclick=()=>{G=null;view()};
   }
 }
@@ -515,8 +566,8 @@ const bkey=(c,s)=>'stig-'+c+s;
 function save(){
   telja(G.daily?'klara-dagsins':'klara-frjals',G.daily?'Klára leik dagsins':'Klára frjálsan leik');
   const k=G.daily?'stig-dagsins':bkey(G.cls,G.sec),b=store.get(k,0);
-  if(gamePts(G)>b){G.rec=b>0;store.set(k,gamePts(G));if(G.rec)confetti()} // fyrsti leikur telst ekki met
-  if(G.daily)store.set('daily',G);
+  if(gamePts(G)>b){G.rec=b>0;store.set(k,gamePts(G));if(G.rec&&!(TAFLA_A&&G.daily))confetti()} // fyrsti leikur telst ekki met
+  if(G.daily){store.set('daily',G);nyklarad=true}
 }
 function home(){
   drawHero();if(!runs.b)return;
