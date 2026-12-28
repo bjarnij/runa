@@ -469,6 +469,11 @@ function award(w){
   if(p>c.step){const n=stepPts(p)-stepPts(c.step);c.step=p;c.marks.push({at:c.found.length,p,n});out.push(`${p}% +${n}`);if(p===100&&!G.sec){lap();c.full=c.ms;G.view='full';confetti()}}
   hintbar();return out.map(x=>' · '+x).join('');
 }
+// Ábending um algeng orð sem leynast í orði sem var að finnast: „dagskrárgerðarmaður“ geymir „dagskrá“ og „dagskrárgerð“
+function inni(w){
+  const c=cur(),i={b:'startsWith',i:'includes',e:'endsWith'}[c.t],n=common(c,G).filter(o=>o.w!==w&&w[i](o.w)&&!c.found.includes(o.w)).length;
+  return n?` · ${n} ${n===1?'styttra orð leynist':'styttri orð leynast'} í þessu`:'';
+}
 function say(m,k){$('msg').textContent=m;$('msg').className=k||''}
 function key(k){
   if(!G||G.view!=='play')return;
@@ -487,7 +492,7 @@ function submit(){
   let other=null,dup=null;
   for(const w of tries){
     const all=lookup(w),ok=all.filter(o=>G.cls.includes(o.c)),fresh=ok.find(o=>!c.found.includes(o.base));
-    if(fresh){c.found.push(fresh.base);G.typed='';const extra=(isRare(fresh.base,G)?` · ✦ óalgengt +${RARE}`:'')+award(fresh.base);say(`${fresh.base===w?w:`${w} (${fresh.base})`} +${pts(fresh.base)}${extra}`,'ok');paint();$('found').querySelector('.chip').classList.add('new');$('found').scrollTop=0;if(G.view==='full')view();return}
+    if(fresh){c.found.push(fresh.base);G.typed='';const inn=inni(fresh.base),extra=(isRare(fresh.base,G)?` · ✦ ${inn?'':'óalgengt '}+${RARE}`:'')+award(fresh.base);say(`${inn?'':fresh.base===w?w+' ':`${w} (${fresh.base}) `}+${pts(fresh.base)}${extra}${inn}`,'ok');paint();$('found').querySelector('.chip').classList.add('new');$('found').scrollTop=0;if(G.view==='full')view();return}
     if(ok.length)dup??=ok[0].base;else if(all.length)other??=[w,all[0].c];
   }
   if(dup)return no(`„${dup}“ er þegar komið`);
