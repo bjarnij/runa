@@ -1,0 +1,18 @@
+{
+  "id": "/runa/",
+  "name": "Runa orðaleikur",
+  "short_name": "Runa",
+  "description": "Finndu eins mörg íslensk orð og þú getur út frá stafarunu áður en tíminn rennur út.",
+  "lang": "is",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12454f",
+  "theme_color": "#12454f",
+  "categories": ["games", "word"],
+  "icons": [
+    {"src": "takn/takn-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "takn/takn-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "takn/takn-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
