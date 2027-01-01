@@ -40,6 +40,7 @@ venv/bin/python gagnavinnsla/1_saekja_ord.py
 venv/bin/python gagnavinnsla/2_reikna_tidni.py
 venv/bin/python gagnavinnsla/3_byggja_lista.py leikur
 node gagnavinnsla/5_runur_eftir_lengd.mjs      # runur með 2 til 5 stöfum fyrir frjálsan leik
+venv/bin/python gagnavinnsla/6_onnur_ord.py    # atviksorð og önnur orð sem gilda ekki, bara fyrir skilaboð
 node gagnavinnsla/4_gild_ord_fyrir_thjon.mjs   # gild orð fyrir stigaþjóninn, birta hann svo aftur
 ```
 Mörkin og handvirku listarnir (`BAETA`, `FJARLAEGJA`) eru efst í `3_byggja_lista.py`.
@@ -49,7 +50,7 @@ Mörkin og handvirku listarnir (`BAETA`, `FJARLAEGJA`) eru efst í `3_byggja_lis
 
 ## Leyfi
 - **Kóðinn** er með [GNU AGPL-3.0](LICENSE) (`AGPL-3.0-only`). © 2026 Bjarni Þór Jónsson. Þú mátt nota hann og breyta honum, en ef þú dreifir breyttri útgáfu eða rekur hana á vefnum þarf kóðinn þinn að vera opinn með sama leyfi.
-- **Orðagögnin** (`ord.csv`, `mynstur.json`, `runur.json` og `runur-lengd.json` í `leikur/` og `thjonn/src/gildi.txt`) eru með [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Þau eru unnin úr [Beygingarlýsingu íslensks nútímamáls](https://bin.arnastofnun.is), Stofnun Árna Magnússonar í íslenskum fræðum. Höfundur og ritstjóri: Kristín Bjarnadóttir. Gögnunum hefur verið breytt, sjá [LICENSE-gogn.md](leikur/LICENSE-gogn.md).
+- **Orðagögnin** (`ord.csv`, `mynstur.json`, `runur.json`, `runur-lengd.json` og `onnur-ord.json` í `leikur/` og `thjonn/src/gildi.txt`) eru með [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Þau eru unnin úr [Beygingarlýsingu íslensks nútímamáls](https://bin.arnastofnun.is), Stofnun Árna Magnússonar í íslenskum fræðum. Höfundur og ritstjóri: Kristín Bjarnadóttir. Gögnunum hefur verið breytt, sjá [LICENSE-gogn.md](leikur/LICENSE-gogn.md).
 - **Leturgerðin** Familjen Grotesk í `leikur/letur/` er með [SIL Open Font License 1.1](leikur/letur/OFL.txt).
 
 Orðtíðni er úr [Icegrams](https://github.com/mideind/Icegrams) frá Miðeind ehf. (MIT), sem byggir á Risamálheildinni.
