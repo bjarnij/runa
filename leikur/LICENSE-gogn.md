@@ -1,6 +1,6 @@
 # Leyfi orðagagnanna
 
-Skrárnar `ord.csv`, `mynstur.json`, `runur.json`, `runur-lengd.json` og `onnur-ord.json`, og `thjonn/src/gildi.txt` sem er unnin úr þeim, eru með leyfinu
+Skrárnar `ord.csv`, `mynstur.json`, `runur.json`, `runur-lengd.json`, `samsetningar.json` og `onnur-ord.json`, og `thjonn/src/gildi.txt` sem er unnin úr þeim, eru með leyfinu
 [Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/).
 AGPL-3.0 leyfið á kóðanum nær ekki til þeirra.
 
