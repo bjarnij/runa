@@ -3,7 +3,7 @@ Breyttu mörkunum hér til að gera orðalistann rýmri eða þrengri."""
 import pickle,json,math,os,random,sys
 from collections import defaultdict,Counter
 KJARNI_MIN=5      # lágmarkstíðni orða í BÍN-kjarna
-ONNUR_MIN=50      # lágmarkstíðni annarra orða í BÍN
+ONNUR_MIN=10      # lágmarkstíðni annarra orða í BÍN
 SYNA_MIN=500      # "algeng" orð: sýnd eftir lotu og notuð til að velja runur
 UT={'URE','SJALD','GAM','SKALD','FORN','VILLA','OTOK','STAD','NID','OVID'}
 FELA={'negri','surtur','hóra','mella','tík','kunta','píka','typpi','nauðgun','nauðgari','barnaníð','barnaníðingur','sjálfsvíg','sjálfsmorð','morð','fáviti','kynvilla','aumingi','hommi','lesbía','barnaklám','klám','kynferðisbrot','fjöldamorð','þjóðarmorð','kynfæri','samfarir'}
