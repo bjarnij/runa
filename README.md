@@ -11,7 +11,7 @@ Keyra: `python3 -m http.server 8417 --directory leikur`
 Stigaþjónninn birtist **ekki** sjálfkrafa, sjá næsta kafla. Í nýju afriti af repo-inu þarf fyrst að velja **Settings → Pages → Source: GitHub Actions** í repo-inu.
 
 ## Stigatafla dagsins
-`thjonn/` er lítill Cloudflare Worker með D1 gagnagrunni. Leikurinn sendir orðin sem fundust, þjónninn reiknar stigin sjálfur og geymir gælunafn, dag, stig og fjölda orða í 30 daga. Slóðin á þjóninn er í `TAFLA_A` í `leikur/index.html`. Ef hún er tóm birtist engin tafla.
+`thjonn/` er lítill Cloudflare Worker með D1 gagnagrunni. Leikurinn sendir orðin sem fundust, þjónninn reiknar stigin sjálfur og geymir gælunafn, dag, stig og fjölda orða í 30 daga. Leikurinn geymir númer eigin færslna í vafranum (`runa-saeti`) og sækir sætin með `GET /saeti?id=…`; viðurkenningar fyrir efstu þrjú sætin og úrslit síðustu 30 daga (`runa-dagar`) eru bara til þar. Slóðin á þjóninn er í `TAFLA_A` í `leikur/index.html`. Ef hún er tóm birtist engin tafla.
 
 Keyra á eigin tölvu:
 ```

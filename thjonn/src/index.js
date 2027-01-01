@@ -1,15 +1,21 @@
 // Runa, stigatafla dagsins. © 2026 Bjarni Þór Jónsson. SPDX-License-Identifier: AGPL-3.0-only
 //   GET    /tafla?dagur=2026-12-27   efstu sætin
+//   GET    /saeti?id=12,15           sæti og fjöldi á töflunni fyrir hverja færslu
 //   POST   /stig   {dagur,nafn,lotur}  þjónninn reiknar stigin sjálfur úr orðunum og geymir þau ekki
 //   DELETE /stig   {id,lykill}         spilari eyðir eigin færslu
 import gildi from './gildi.txt';
 import{reikna,dagurIBodi,dagnumer,hreinsaNafn,GEYMA_DAGA}from'./stig.js';
-const EFSTU=10,MAX_A_DAG=500,MAX_BODY=8000;
+const EFSTU=10,MAX_A_DAG=500,MAX_BODY=8000,MAX_ID=10;
 const hakka=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 
 async function tafla(env,dagur){
   const{results}=await env.DB.prepare('SELECT id,nafn,stig,ord FROM stig WHERE dagur=? ORDER BY stig DESC,id LIMIT ?').bind(dagur,EFSTU).all();
   return{dagur,efstu:results};
+}
+async function saeti(env,id){
+  const{results}=await env.DB.prepare(`SELECT id,dagur,(SELECT COUNT(*) FROM stig WHERE dagur=s.dagur AND (stig>s.stig OR (stig=s.stig AND id<s.id)))+1 saeti,
+    (SELECT COUNT(*) FROM stig WHERE dagur=s.dagur) fjoldi FROM stig s WHERE id IN (${id.map(()=>'?')})`).bind(...id).all();
+  return{saeti:results};
 }
 // IPv6: heimili fær heilt /64 net, svo fyrri helmingur tölunnar er lykillinn. Annars dugar að skipta um tölu
 export function netlykill(ip){
@@ -32,6 +38,12 @@ async function svara(req,env){
     const dagur=u.searchParams.get('dagur')||'';
     return dagnumer(dagur)===null?[400,{villa:'Rangur dagur'}]:[200,await tafla(env,dagur)];
   }
+  if(leid==='GET /saeti'){
+    if(!await hamla(env.LESTUR))return OF;
+    const t=u.searchParams.get('id')||'';
+    if(!/^\d{1,12}(,\d{1,12})*$/.test(t)||t.split(',').length>MAX_ID)return[400,{villa:'Ógild gögn'}];
+    return[200,await saeti(env,t.split(',').map(Number))];
+  }
   if(leid!=='POST /stig'&&leid!=='DELETE /stig')return[404,{villa:'Fannst ekki'}];
   if(!await hamla(env.HAMLA))return OF;
   const d=await lesa(req);if(!d)return[400,{villa:'Ógild gögn'}];
@@ -53,9 +65,9 @@ async function svara(req,env){
   const id=i.meta.last_row_id;
   // Full tafla lokar engan úti, lægstu færslurnar víkja
   await env.DB.prepare('DELETE FROM stig WHERE id IN (SELECT id FROM stig WHERE dagur=? ORDER BY stig DESC,id LIMIT -1 OFFSET ?)').bind(d.dagur,MAX_A_DAG).run();
-  const s=await env.DB.prepare('SELECT COUNT(*) n FROM stig WHERE dagur=?1 AND (stig>?2 OR (stig=?2 AND id<?3))').bind(d.dagur,r.stig,id).first();
+  const s=await env.DB.prepare('SELECT COUNT(*) fjoldi,COALESCE(SUM(stig>?2 OR (stig=?2 AND id<?3)),0) n FROM stig WHERE dagur=?1').bind(d.dagur,r.stig,id).first();
   if(s.n>=MAX_A_DAG)return[400,{villa:'Stigin duga ekki á töfluna í dag'}];
-  return[201,{id,lykill,stig:r.stig,ord:r.ord,saeti:s.n+1,...await tafla(env,d.dagur)}];
+  return[201,{id,lykill,stig:r.stig,ord:r.ord,saeti:s.n+1,fjoldi:s.fjoldi,...await tafla(env,d.dagur)}];
 }
 export default{
   async fetch(req,env){
