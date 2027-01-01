@@ -49,6 +49,20 @@ export function reikna(gildi,dagur,lotur){
   return{stig,ord};
 }
 
+// Orð dagsins: ein tveggja mínútna lota með samsettum orðum. Hvorki þræðir né lokabónus
+export function reiknaOrd(gildi,dagur,lotur){
+  const n=dagnumer(dagur),m=JSON.parse(gildi.slice(0,gildi.indexOf('\n'))).o;
+  if(n===null||!Array.isArray(lotur)||lotur.length!==1)return null;
+  const l=lotur[0];
+  if(!Array.isArray(l)||l.some(w=>typeof w!=='string'||w.length>40))return null;
+  if(l.length>2*MAX_ORD||l.reduce((a,w)=>a+w.length,0)>3*MAX_STAFIR)return OFMIKID;
+  const gild=new Map;let algeng=0;
+  for(const x of lina(gildi,'o'+((n%m)+m)%m)){gild.set(x.slice(0,-1),x.at(-1));if(x.at(-1)==='*')algeng++}
+  const fundin=[...new Set(l)].filter(w=>gild.has(w)),hitt=fundin.filter(w=>gild.get(w)==='*').length;
+  const p=algeng?Math.floor(100*hitt/algeng/10+1e-9)*10:0;
+  return{stig:fundin.reduce((a,w)=>a+w.length+(gild.get(w)==='+'?RARE:0),0)+STEP*Math.min(9,p/10)+(p>=100?ALL:0),ord:fundin.length};
+}
+
 /* ---------- gælunöfn ---------- */
 // Einföld sía. Bútar gilda hvar sem er í nafninu, heil orð bara ein og sér svo t.d. „Þóra“ sleppi
 const BUTAR=['fokk','fuck','fukk','shit','helvit','andskot','rassgat','drullus','faviti','halfvit','nigger','nigga','negri','hitler','nasist','cunt','faggot','klam','porn','naudg','barnanid','pussy','whore','typpi','typpal','bitch','negrar','negra','kynvill','hommatit','sjalfsmord','kuntan','kuntur','tussan','horuung','mellan','mellur','drepum','drepa','titling','skitur','aumingi'];

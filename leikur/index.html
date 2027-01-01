@@ -123,6 +123,8 @@ label input{position:absolute;opacity:0;inset:0}
 <p class="dim">Þrjár lotur: byrjar á, inniheldur, endar á.</p>
 <div class="sec"><button class="big" id="daily" disabled>Sæki orðalistann…</button>
 <p class="dim">Sömu runur fyrir alla í dag. Nafnorð, 60 sek. í lotu.</p><p id="stada" role="status" hidden></p></div>
+<div class="sec"><button class="big alt" id="ordd" disabled>Orð dagsins</button>
+<p class="dim">Samsett orð með sama orðinu fyrir alla. 2 mínútur.</p></div>
 <p class="or">eða</p>
 <div class="sec"><button class="big alt" id="tofree" disabled>Frjáls leikur</button>
 <p class="dim">Nýjar runur í hvert sinn. Þú ræður orðum og tíma.</p></div>
@@ -134,7 +136,7 @@ label input{position:absolute;opacity:0;inset:0}
 <main id="about" hidden><div class="wrap">
 <h1 class="lead">Um leikinn</h1>
 <section class="txt"><h2>Orð sem gilda</h2><p>Í annarri lotu þarf að vera stafur bæði á undan og eftir rununni. Beygingarmyndir gilda, en hvert orð telst bara einu sinni: „hestur“ og „hestinum“ er sama orðið. Mjög sjaldgæf orð eru ekki með.</p></section>
-<section class="txt"><h2>Samsett orð</h2><p>Í frjálsum leik geturðu valið samsett orð í stað stafaruna. Þá færðu eitt orð og finnur nafnorð þar sem það er fremst eða aftast. Allar samsetningar í Beygingarlýsingu íslensks nútímamáls (BÍN) gilda, en áfangar miðast bara við þær algengu.</p></section>
+<section class="txt"><h2>Samsett orð</h2><p>Í frjálsum leik geturðu valið samsett orð í stað stafaruna. Þá færðu eitt orð og finnur nafnorð þar sem það er fremst eða aftast. Orð dagsins er sams konar leikur þar sem allir fá sama orðið og 2 mínútur, með eigin stigatöflu. Allar samsetningar í Beygingarlýsingu íslensks nútímamáls (BÍN) gilda, en áfangar miðast bara við þær algengu.</p></section>
 <section class="txt"><h2>Stigin</h2><p>Hver stafur í orðinu gefur eitt stig, talið í grunnmynd þess. Gilt orð sem telst ekki algengt fær ✦ og 3 aukastig. Þú færð líka 5 aukastig fyrir hver 10% af algengu orðunum og 50 þegar þú nærð þeim öllum. Nýr þráður gefur 3 aukastig, þegar stafur við hlið rununnar er annar en í orðunum sem eru komin. Í lok lotu bætast við 5 stig fyrir hvert prósent sem þú náðir af öllum gildum orðum.</p></section>
 <section class="txt"><h2>Hvaðan orðin koma</h2><p>Orðin eru úr <a href="https://bin.arnastofnun.is">Beygingarlýsingu íslensks nútímamáls</a>, Stofnun Árna Magnússonar í íslenskum fræðum. Höfundur og ritstjóri: Kristín Bjarnadóttir. Listinn er síaður eftir orðtíðni úr Icegrams frá <a href="https://github.com/mideind">Miðeind</a> og er með leyfinu <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.is">CC BY-SA 4.0</a>.</p></section>
 <section class="txt"><h2>Kóðinn</h2><p>Leikurinn er opinn hugbúnaður með leyfinu AGPL-3.0. <a href="https://github.com/bjarnij/runa">Kóðinn er á GitHub</a>.</p></section>
@@ -243,7 +245,9 @@ function lookup(w){
 }
 // Samsett orð: orð í boði -> samsetningar úr BÍN með bandstriki á samskeytum. Sótt þegar sá leikur er valinn
 let samgogn=null;const samkort=new Map;
-async function saekjaSam(){if(samgogn)return;const r=await fetch('samsetningar.json');if(!r.ok)throw Error('samsetningar');samgogn=await r.json()}
+let orddagar=[]; // orð dagsins í röð, númer dagsins ræður
+async function saekjaSam(){if(samgogn)return;const[a,b]=await Promise.all(['samsetningar.json','ord-dagsins.json'].map(async f=>{const r=await fetch(f);if(!r.ok)throw Error(f);return r.json()}));orddagar=b;samgogn=a}
+const ordDagsins=n=>orddagar[((n%orddagar.length)+orddagar.length)%orddagar.length];
 const samset=r=>{let m=samkort.get(r);if(!m){m=new Map;for(const x of(samgogn?.[r]||'').split(' ')){const k=x.indexOf('-');if(k>0)m.set(x.slice(0,k)+x.slice(k+1),k)}samkort.set(r,m)}return m};
 // Myndir orðsins fremst í algengum samsetningum, sú algengasta fyrst: leiga -> leigu
 function fremri(c){const M=samset(c.r),n=new Map;for(const o of common(c,{cls:'n'})){const k=M.get(o.w),f=o.w.slice(0,k);if(o.w.slice(k)!==c.r)n.set(f,(n.get(f)||0)+1)}return[...n].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
@@ -378,12 +382,13 @@ async function thjonn(leid,body,method='POST'){
   const r=await fetch(TAFLA_A+leid,{...(body?{method,body:JSON.stringify(body),headers:{'Content-Type':'application/json'}}:{}),signal:AbortSignal.timeout(8000)});
   const d=await r.json();if(!r.ok)throw Object.assign(Error(d.villa),{villa:d.villa});return d;
 }
+const tfyrir=g=>g.ordd?'Stigatafla: orð dagsins':'Stigatafla dagsins',tleik=g=>g.ordd?'&leikur=ord':'';
 async function tafla(){
   const g=G,el=$('tafla');if(!el)return;const fagna=nyklarad;nyklarad=false;
-  el.innerHTML='<h2>Stigatafla dagsins</h2><p class="dim">Sæki töfluna…</p>';
-  let d=null;try{d=await thjonn('/tafla?dagur='+g.day)}catch{}
+  el.innerHTML=`<h2>${tfyrir(g)}</h2><p class="dim">Sæki töfluna…</p>`;
+  let d=null;try{d=await thjonn('/tafla?dagur='+g.day+tleik(g))}catch{}
   const m=g.skrad;
-  if(m&&d&&!d.efstu.some(x=>x.id===m.id))try{const e=(await thjonn('/saeti?id='+m.id)).saeti[0];if(e){m.saeti=e.saeti;m.n=e.fjoldi}}catch{} // neðar en taflan sýnir
+  if(m&&d&&!d.efstu.some(x=>x.id===m.id))try{const e=(await thjonn('/saeti?id='+m.id+tleik(g))).saeti[0];if(e){m.saeti=e.saeti;m.n=e.fjoldi}}catch{} // neðar en taflan sýnir
   const met=fagna&&d?.efstu[0]&&gamePts(g)>d.efstu[0].stig;
   if(met||(fagna&&!d&&g.rec))confetti(); // næst ekki í þjóninn: miða við eigið met
   if(el.isConnected)synaToflu(el,g,d,met?'Þú slóst hæsta metið í dag!':'');
@@ -391,7 +396,7 @@ async function tafla(){
 const rod=(a,id)=>`<ol class="tafla">${a.map((x,k)=>`<li${x.id===id?' class="eg"':''}><span>${k+1}.</span><span>${esc(x.nafn)}</span><b>${x.stig}</b></li>`).join('')}</ol>`;
 function synaToflu(el,g,d,msg){
   const m=g.skrad,i=m&&d?d.efstu.findIndex(x=>x.id===m.id):-1;
-  el.innerHTML=`<h2>Stigatafla dagsins</h2>${!d?'<p class="dim">Ekki náðist samband við stigatöfluna.</p><button class="quiet" id="aftur">Reyna aftur</button>'
+  el.innerHTML=`<h2>${tfyrir(g)}</h2>${!d?'<p class="dim">Ekki náðist samband við stigatöfluna.</p><button class="quiet" id="aftur">Reyna aftur</button>'
     :d.efstu.length?`${rod(d.efstu,m?.id)}`:'<p>Enginn er kominn á töfluna í dag. Þú getur orðið fyrst.</p>'}
     ${msg?`<p class="full">${esc(msg)}</p>`:''}
     ${m&&d&&i<0?`<p>Þú ert í ${m.saeti}. sæti${m.n?` af ${m.n}`:''} með ${m.stig} stig.</p>`:''}
@@ -399,18 +404,18 @@ function synaToflu(el,g,d,msg){
     <p class="dim">Gælunafnið sjá allir. Notaðu ekki fullt nafn.</p>`:''}
     <p class="villa" id="tvilla" role="alert"></p>`;
   const villa=e=>{$('tvilla').textContent=e.villa||'Ekki náðist samband. Reyndu aftur.'};
-  const geyma=()=>{if(store.get('daily',null)?.day===g.day)store.set('daily',g)};
+  const k=g.ordd?'ordd':'daily',geyma=()=>{if(store.get(k,null)?.day===g.day)store.set(k,g)};
   if($('aftur'))$('aftur').onclick=tafla;
   if($('eyda'))$('eyda').onclick=async e=>{
     e.target.disabled=true;
-    try{await thjonn('/stig',{id:m.id,lykill:m.lykill},'DELETE')}catch(x){if(!/fannst ekki/.test(x.villa)){e.target.disabled=false;return villa(x)}}
-    store.set('saeti',saetin().filter(e=>e.id!==m.id));sott=0;delete g.skrad;geyma();if(el.isConnected)tafla();
+    try{await thjonn('/stig',{id:m.id,lykill:m.lykill,leikur:g.ordd?'ord':'runa'},'DELETE')}catch(x){if(!/fannst ekki/.test(x.villa)){e.target.disabled=false;return villa(x)}}
+    if(!g.ordd){store.set('saeti',saetin().filter(e=>e.id!==m.id));sott=0}delete g.skrad;geyma();if(el.isConnected)tafla();
   };
   if($('senda'))$('senda').onsubmit=async e=>{
     e.preventDefault();const b=e.target.querySelector('button'),nafn=$('nafn').value.trim();if(b.disabled)return;
     b.disabled=true;$('tvilla').textContent='';
     try{
-      const r=await thjonn('/stig',{dagur:g.day,nafn,lotur:g.rounds.map(c=>c.found.slice(0,40))});
+      const r=await thjonn('/stig',{dagur:g.day,nafn,leikur:g.ordd?'ord':'runa',lotur:g.rounds.map(c=>c.found.slice(0,g.ordd?80:40))});
       g.skrad={id:r.id,lykill:r.lykill,stig:r.stig,saeti:r.saeti,n:r.fjoldi};store.set('nafn',nafn);geyma();sott=0;
       if(el.isConnected)synaToflu(el,g,r,r.saeti===1?'Þú ert í fyrsta sæti!':'');
     }catch(x){b.disabled=false;if(el.isConnected)villa(x)}
@@ -531,11 +536,11 @@ function view(){
   if(G.view!=='play'){
     $('cover').innerHTML=G.view==='full'?`<div class="run">100%</div><h2>Þú fannst öll algengu orðin!</h2><p><b>+${ALL} stig</b></p><p>${common(c,G).length} orð á ${klukka(c.full)}${c.hints?`, ${visb(c.hints)}`:''}</p><button class="big alt" id="go">Leita að fleiri orðum</button><button class="big" id="done">Ljúka lotu</button>`
     :G.view==='spurt'?`<h2>Vel gert!</h2><p>Þú fannst þessi orð:</p>${chips(G.rounds.flatMap(c=>c.found))}<p>Viltu hefja leik dagsins?<br><span class="dim">Hann er í þremur lotum, 60 sekúndur hver.</span></p><button class="big" id="done">Spila leik dagsins</button><button class="big alt" id="go">Æfa mig meira</button>`
-    :G.view==='cover'?`<p class="dim">${c.t==='s'?'Samsett orð':`${G.aefing?'Æfing, lota':'Lota'} ${G.k+1} af 3`}</p><h2>${fyrirsogn(c)}</h2><div class="run${c.r.length>5?' langt':''}">${esc(c.r)}</div><p>${c.t==='s'?`<b>${common(c,G).length} ${eitt(common(c,G).length)?'algengt':'algeng'} orð</b>, og allar samsetningar í BÍN gilda`:ibodi(common(c,G).length,need(c,G))}</p><p class="dim">${{s:c.t==='s'&&`Orðið má vera fremst eða aftast og breytist stundum:</p><p class="myndir">${myndir(c).map(m=>`<b>${esc(m[1])}</b>`).join(' ')}`,b:'Runan er komin í reitinn. Þú skrifar bara framhaldið.',i:'Það þarf að vera stafur bæði á undan og eftir rununni. Hún er einn takki á lyklaborðinu.',e:'Runan er komin í reitinn. Þú skrifar bara það sem kemur á undan.'}[c.t]}</p>${!G.thr?'':`<p class="dim">Nýr þráður: orð með nýjum staf ${{b:'á eftir',i:'á undan eða eftir',e:'á undan'}[c.t]} rununni gefur ${THRAD} aukastig.</p>`}<button class="big alt" id="go">Byrja</button>${G.k?'':'<button class="quiet" id="leave">Til baka</button>'}`
+    :G.view==='cover'?`<p class="dim">${G.ordd?'Orð dagsins':c.t==='s'?'Samsett orð':`${G.aefing?'Æfing, lota':'Lota'} ${G.k+1} af 3`}</p><h2>${fyrirsogn(c)}</h2><div class="run${c.r.length>5?' langt':''}">${esc(c.r)}</div><p>${c.t==='s'?`<b>${common(c,G).length} ${eitt(common(c,G).length)?'algengt':'algeng'} orð</b>, og allar samsetningar í BÍN gilda`:ibodi(common(c,G).length,need(c,G))}</p><p class="dim">${{s:c.t==='s'&&`Orðið má vera fremst eða aftast og breytist stundum:</p><p class="myndir">${myndir(c).map(m=>`<b>${esc(m[1])}</b>`).join(' ')}`,b:'Runan er komin í reitinn. Þú skrifar bara framhaldið.',i:'Það þarf að vera stafur bæði á undan og eftir rununni. Hún er einn takki á lyklaborðinu.',e:'Runan er komin í reitinn. Þú skrifar bara það sem kemur á undan.'}[c.t]}</p>${!G.thr?'':`<p class="dim">Nýr þráður: orð með nýjum staf ${{b:'á eftir',i:'á undan eða eftir',e:'á undan'}[c.t]} rununni gefur ${THRAD} aukastig.</p>`}<button class="big alt" id="go">Byrja</button>${G.k?'':'<button class="quiet" id="leave">Til baka</button>'}`
     :`<h2>Leikurinn er í bið</h2><button class="big alt" id="go">Halda áfram</button>`;
     $('go').onclick=()=>{
       // brottfall sést á muninum milli lota; ekki telja aftur þegar haldið er áfram úr bið
-      if(G.view==='cover'&&!G.k)telja(...G.sam?['byrja-samsett','Byrja samsett orð']:G.daily?['byrja-dagsins','Byrja leik dagsins']:G.aefing?['byrja-aefingu','Byrja æfingu']:['byrja-frjals','Byrja frjálsan leik']);
+      if(G.view==='cover'&&!G.k)telja(...G.ordd?['byrja-ord-dagsins','Byrja orð dagsins']:G.sam?['byrja-samsett','Byrja samsett orð']:G.daily?['byrja-dagsins','Byrja leik dagsins']:G.aefing?['byrja-aefingu','Byrja æfingu']:['byrja-frjals','Byrja frjálsan leik']);
       if(G.view==='cover'&&!G.aefing&&!G.sam)telja(['lota-1-byrjar-a','lota-2-inniheldur','lota-3-endar-a'][G.k],`Byrja lotu ${G.k+1}`);
       G.view='play';view()};
     if(G.view==='full')$('done').onclick=finish;
@@ -702,7 +707,7 @@ addEventListener('keydown',e=>{
   if(/^[a-záéíóúýðþæö]$/.test(k)){if(dead)k=BRODD[k]||k;dead=false;e.preventDefault();key(k);const q=[...$('kb').querySelectorAll('button')].find(b=>b.dataset.k===k);if(q){q.classList.add('hit');setTimeout(()=>q.classList.remove('hit'),110)}}
 });
 const VEL=50; // hlutfall algengra orða í lotu sem telst mjög vel gert
-function finish(){clearInterval(timer);G.typed='';G.stale=false;say('');G.view='round';if(G.sam)save();view();const c=cur();if(cshare(c,G)>=(TAFLA_A&&G.daily?100:VEL)&&c.full==null)confetti()}
+function finish(){clearInterval(timer);G.typed='';G.stale=false;say('');G.view='round';if(G.sam)save();view();const c=cur();if(cshare(c,G)>=(TAFLA_A&&(G.daily||G.ordd)?100:VEL)&&c.full==null)confetti()}
 $('end').onclick=finish;
 document.addEventListener('visibilitychange',()=>{if(G?.view!=='play')return;if(!G.sec)run(!document.hidden);else if(document.hidden){G.view='pause';view()}});
 
@@ -710,7 +715,7 @@ document.addEventListener('visibilitychange',()=>{if(G?.view!=='play')return;if(
 const missed=c=>common(c,G).map(o=>o.w).filter(w=>!c.found.includes(w));
 const pct=x=>x.toFixed(1).replace('.',',')+'%';
 const total=()=>G.rounds.reduce((a,c)=>a+c.found.length,0);
-const shareText=()=>`Runa ${G.daily?G.day.split('-').reverse().join('.'):'– frjáls leikur'}\n`+G.rounds.map(c=>`${show(c.t,c.r)}  ${roundPts(c,G)} stig (${ord(c.found.length)})`).join('\n')+`\nSamtals ${gamePts(G)} stig, ${ord(total())}`+(G.sec?'':`\nTími ${klukka(G.rounds.reduce((a,c)=>a+c.ms,0))}, ${visb(G.rounds.reduce((a,c)=>a+c.hints,0))}`);
+const shareText=()=>G.ordd?`Runa, orð dagsins ${G.day.split('-').reverse().join('.')}\n${cur().r}: ${gamePts(G)} stig, ${ord(total())}`:`Runa ${G.daily?G.day.split('-').reverse().join('.'):'– frjáls leikur'}\n`+G.rounds.map(c=>`${show(c.t,c.r)}  ${roundPts(c,G)} stig (${ord(c.found.length)})`).join('\n')+`\nSamtals ${gamePts(G)} stig, ${ord(total())}`+(G.sec?'':`\nTími ${klukka(G.rounds.reduce((a,c)=>a+c.ms,0))}, ${visb(G.rounds.reduce((a,c)=>a+c.hints,0))}`);
 // Samantekt fyrir eina lotu eða allan leikinn
 function recap(cs){
   const sum=f=>cs.reduce((a,c)=>a+f(c),0),n=sum(c=>common(c,G).length),h=sum(c=>hits(c,G)),v=Math.max(n,sum(c=>need(c,G))),o=sum(c=>c.found.length)-h,li=(a,b)=>`<p><span>${a}</span><b>${b}</b></p>`;
@@ -718,18 +723,21 @@ function recap(cs){
     <div class="sum">${li('<i class="dot"></i>Algeng orð',`${h} af ${n} (${n&&h<n?Math.min(99,Math.round(100*h/n)):100}%)`)}${G.sam?li('<i class="dot o"></i>Önnur gild orð',o):li('<i class="dot o"></i>Önnur gild orð',`${o} af ${v-n}`)+li('Öll gild orð',`${h+o} af ${v}`)}${G.sec?'':li('Tími',klukka(sum(c=>c.ms)))+(cs.length===1&&cs[0].full!=null?li('Öll algeng orð á',klukka(cs[0].full)):'')+(G.aefing?'':li('Vísbendingar',sum(c=>c.hints)))}</div></section>`;
 }
 const chips=(a,bad)=>`<div class="chips">${a.map(w=>`<span class="chip${!bad&&isRare(w,G)?' rare':''}">${esc(w)}</span>`).join('')}</div>`;
+const afrita=(b,t)=>b.onclick=async()=>{const o=b.textContent;try{await navigator.clipboard.writeText(t());b.textContent='Afritað'}catch{b.textContent='Tókst ekki að afrita'}setTimeout(()=>b.textContent=o,1500)};
 function results(){
   const el=$('resin');
   if(G.view==='round'){
     const c=cur(),all=missed(c),m=all.slice(0,14);
-    el.innerHTML=`<p class="lead">${fyrirsogn(c)} „${esc(c.r)}“</p><p><span class="score">${roundPts(c,G)}</span> stig${G.sam&&G.rec?', nýtt met':''}</p>
+    el.innerHTML=`<p class="lead">${G.ordd?'Orð dagsins:':fyrirsogn(c)} „${esc(c.r)}“</p><p><span class="score">${roundPts(c,G)}</span> stig${G.sam&&G.rec?', nýtt met':''}</p>
     <div class="sum"><p><span>Stafir í ${c.found.length===1?'1 orði':c.found.length+' orðum'}</span><b>${letterPts(c)}</b></p>${rares(c,G)?`<p><span>Óalgeng orð ✦ (${rares(c,G)} × ${RARE})</span><b>+${RARE*rares(c,G)}</b></p>`:''}${thraedir(c,G)?`<p><span>Nýir þræðir (${thraedir(c,G)} × ${THRAD})</span><b>+${THRAD*thraedir(c,G)}</b></p>`:''}${c.step?`<p><span>${c.step}% af algengum orðum</span><b>+${stepPts(c.step)}</b></p>`:''}${c.hints?`<p><span>${visb(c.hints)}</span><b>−${HINT*c.hints}</b></p>`:''}${G.sam?'':`<p><span>Bónus fyrir ${pct(share(c,G))} af ${af(need(c,G))}</span><b>+${bonus(c,G)}</b></p>`}${wordPts(c,G)+bonus(c,G)<0?'<p class="dim">Lota fer aldrei undir 0 stig.</p>':''}</div>
-    <button class="big alt" id="next">${G.sam?'Nýr frjáls leikur':G.k<2?'Næsta lota':'Sjá úrslit'}</button>${G.sam?'<button class="quiet" id="tohome">Á forsíðu</button>':''}${G.aefing?'<button class="big" id="idag">Spila leik dagsins</button>':''}
+    ${G.ordd&&TAFLA_A?'<section class="sec" id="tafla"></section>':''}
+    ${G.ordd?'<button class="big" id="copy">Afrita úrslit</button>':''}<button class="big alt" id="next">${G.sam?'Nýr frjáls leikur':G.k<2?'Næsta lota':'Sjá úrslit'}</button>${G.sam?'<button class="quiet" id="tohome">Á forsíðu</button>':''}${G.aefing?'<button class="big" id="idag">Spila leik dagsins</button>':''}
     ${recap([c])}
     ${c.found.length?`<section class="sec"><h2>Þú fannst</h2>${chips(c.found)}</section>`:''}
     ${m.length?`<section class="sec"><h2>Þú hefðir getað náð</h2><p class="dim">Þú misstir af ${all.length} ${all.length%10===1&&all.length%100!==11?'algengu orði':'algengum orðum'}${all.length>m.length?`. Hér eru ${m.length} þeirra`:''}.</p>${chips(m)}</section>`:''}
     ${c.bad.length?`<section class="sec"><h2>Ekki samþykkt</h2>${chips(c.bad,true)}</section>`:''}`;
     if(G.sam)$('tohome').onclick=()=>{G=null;view()};
+    if(G.ordd){afrita($('copy'),shareText);if(TAFLA_A)tafla()}
     $('next').onclick=()=>{if(G.sam){G=null;return open('setup')}if(G.k<2){G.k++;G.view='cover'}else{G.view='final';save()}view()};if(G.aefing)$('idag').onclick=iDaily;
   }else{
     const mx=Math.max(1,...G.rounds.map(c=>roundPts(c,G))),lw=G.rounds.flatMap(c=>c.found).sort((a,b)=>b.length-a.length)[0];
@@ -740,8 +748,7 @@ function results(){
     ${lw?`<p>Lengsta orðið: <b>${esc(lw)}</b></p>`:''}
     ${G.aefing?'<button class="big" id="idag">Spila leik dagsins</button>':'<button class="big" id="copy">Afrita úrslit</button><button class="big alt" id="again">Nýr frjáls leikur</button><button class="quiet" id="tohome">Á forsíðu</button>'}`;
     if(G.aefing){$('idag').onclick=iDaily;return}
-    const cp=(b,t)=>b.onclick=async()=>{const o=b.textContent;try{await navigator.clipboard.writeText(t());b.textContent='Afritað'}catch{b.textContent='Tókst ekki að afrita'}setTimeout(()=>b.textContent=o,1500)};
-    cp($('copy'),shareText);
+    afrita($('copy'),shareText);
     tafla();
     $('again').onclick=()=>{G=null;open('setup')};$('tohome').onclick=()=>{G=null;view()};
   }
@@ -749,23 +756,26 @@ function results(){
 const bkey=(c,s,l)=>'stig-'+c+s+(l>0?'-'+l:''); // blandað notar sömu lykla og áður en lengdin varð valkostur
 function save(){
   if(G.aefing)return telja('klara-aefingu','Klára æfingu'); // æfing setur ekki met
-  telja(...G.sam?['klara-samsett','Klára samsett orð']:G.daily?['klara-dagsins','Klára leik dagsins']:['klara-frjals','Klára frjálsan leik']);
-  const k=G.daily?'stig-dagsins':G.sam?'stig-samsett'+G.sec:bkey(G.cls,G.sec,G.len),b=store.get(k,0);
-  if(gamePts(G)>b){G.rec=b>0;store.set(k,gamePts(G));if(G.rec&&!(TAFLA_A&&G.daily))confetti()} // fyrsti leikur telst ekki met
+  telja(...G.ordd?['klara-ord-dagsins','Klára orð dagsins']:G.sam?['klara-samsett','Klára samsett orð']:G.daily?['klara-dagsins','Klára leik dagsins']:['klara-frjals','Klára frjálsan leik']);
+  const k=G.daily?'stig-dagsins':G.ordd?'stig-ordd':G.sam?'stig-samsett'+G.sec:bkey(G.cls,G.sec,G.len),b=store.get(k,0);
+  if(gamePts(G)>b){G.rec=b>0;store.set(k,gamePts(G));if(G.rec&&!(TAFLA_A&&(G.daily||G.ordd)))confetti()} // fyrsti leikur telst ekki met
   if(G.daily){store.set('daily',G);geymaDag(G);nyklarad=true}
+  if(G.ordd){store.set('ordd',G);nyklarad=true}
 }
 function home(){
   drawHero();if(!runs.b)return;
   const d=store.get('daily',null),done=d?.day===today();
-  $('daily').disabled=$('tofree').disabled=false;
+  $('daily').disabled=$('ordd').disabled=$('tofree').disabled=false;
   $('daily').textContent=done?`Leikur dagsins: ${gamePts(d)} stig. Sjá úrslit`:'Leikur dagsins';
   $('daily').onclick=()=>{if(done){G=d;G.view='final';view()}else nyr()?open('kynning'):start(true)};
   if(d?.rounds&&!dagana().some(e=>e.day===d.day)&&d.day>=today(-29))geymaDag(d); // leikur sem var kláraður áður en dagarnir voru geymdir
+  const o=store.get('ordd',null),ob=o?.day===today();
+  $('ordd').textContent=ob?`Orð dagsins: ${gamePts(o)} stig. Sjá úrslit`:'Orð dagsins';$('ordd').onclick=ordleikur;
   $('todagar').hidden=!dagana().length&&!saetin().some(fekk);
   best();synaSaeti();
 }
 // Kynningin sést bara ef leikurinn hefur ekkert geymt í vafranum áður
-const nyr=()=>{try{return !Object.keys(localStorage).some(k=>k.startsWith('runa-'))}catch{return false}};
+const nyr=()=>{try{return !Object.keys(localStorage).some(k=>k.startsWith('runa-')&&!/^runa-((stig-)?ordd|nafn)$/.test(k))}catch{return false}};
 $('kyn-daily').onclick=()=>{store.set('kynning',1);start(true)};
 $('kyn-aefa').onclick=()=>{store.set('kynning',1);start(false,true)};
 const valid=n=>document.querySelector(`[name=${n}]:checked`).value;
@@ -774,15 +784,25 @@ function tegund(){
   const s=valid('teg')==='s';$('fs-cls').hidden=$('fs-len').hidden=s;$('samtxt').hidden=!s;$('sectxt').textContent=s?'Tími':'Tími í hverri lotu';
   $('sec-60').nextElementSibling.textContent=s?'2 mín.':'60 sek.';$('sec-90').nextElementSibling.textContent=s?'3 mín.':'90 sek.';
 }
+const samlota=(r,sec,m)=>{const c={t:'s',r,found:[],bad:[],left:sec*1000,ms:0,step:0,marks:[],hints:0,hinted:{},longer:[],hint:null};G={sam:true,...m,day:today(),cls:'n',sec,len:0,k:0,view:'cover',typed:'',stale:false,rounds:[c]};c.n=common(c,G).length};
+// Orð dagsins: sama orðið fyrir alla, einu sinni á dag, með eigin stigatöflu
+async function ordleikur(){
+  const b=$('ordd'),o=b.textContent;b.disabled=true;b.textContent='Sæki orð dagsins…';
+  try{await saekjaSam()}catch{b.textContent='Tókst ekki að sækja. Reyna aftur';return}finally{b.disabled=false}
+  b.textContent=o;if(G||page)return;
+  const d=store.get('ordd',null);
+  if(d?.day===today()){G=d;G.view='round'}
+  else{samlota(ordDagsins(dayNo()),120,{ordd:true});if(!history.state?.page)history.pushState({page:'leikur'},'')}
+  view();
+}
 async function samleikur(){
   const b=$('free');b.disabled=true;b.textContent='Sæki samsett orð…';
   try{await saekjaSam()}
   catch{b.textContent='Tókst ekki að sækja. Reyna aftur';return}finally{b.disabled=false}
   b.textContent='Spila';if(page!=='setup'||G)return;
-  const a=Object.keys(samgogn),seen=store.get('seen-sam',[]),u=a.filter(w=>!seen.includes(w)),v=u.length?u:a,r=v[Math.floor(Math.random()*v.length)],sec=2*valid('sec');
+  const a=Object.keys(samgogn),seen=store.get('seen-sam',[]),u=a.filter(w=>!seen.includes(w)&&w!==ordDagsins(dayNo())),v=u.length?u:a,r=v[Math.floor(Math.random()*v.length)],sec=2*valid('sec');
   store.set('seen-sam',[r,...seen].slice(0,150));page='';
-  G={sam:true,day:today(),cls:'n',sec,len:0,k:0,view:'cover',typed:'',stale:false,rounds:[{t:'s',r,found:[],bad:[],left:sec*1000,ms:0,step:0,marks:[],hints:0,hinted:{},longer:[],hint:null}]};
-  G.rounds[0].n=common(G.rounds[0],G).length;
+  samlota(r,sec);
   if(!history.state?.page)history.pushState({page:'leikur'},'');
   view();
 }
@@ -806,7 +826,7 @@ $('toheima').onclick=()=>{const u=uppsetning;uppsetning=null;u?u.prompt():open('
 const opnad=today();
 document.addEventListener('visibilitychange',()=>{if(document.hidden||G||page)return;today()!==opnad?location.reload():runs.b&&synaSaeti()});
 // Hætta við áður en fyrsta lota byrjar
-function leave(){const d=G.daily||G.aefing;G=null;d?view():open('setup')}
+function leave(){const d=G.daily||G.aefing||G.ordd;G=null;d?view():open('setup')}
 addEventListener('popstate',()=>{if(G){if(G.view==='cover'&&!G.k)leave()}else if(page){page='';view()}});
 const opt=store.get('opt',null);if(opt)for(const n of['cls','sec','len','teg'])if(opt[n]!=null)for(const i of document.getElementsByName(n))i.checked=i.value===opt[n];
 $('setup').addEventListener('change',()=>{store.set('opt',{cls:valid('cls'),sec:valid('sec'),len:valid('len'),teg:valid('teg')});best()});

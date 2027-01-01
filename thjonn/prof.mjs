@@ -2,17 +2,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import{reikna,dagurIBodi,dagnumer,hreinsaNafn}from'./src/stig.js';
+import{reikna,reiknaOrd,dagurIBodi,dagnumer,hreinsaNafn}from'./src/stig.js';
 import{register}from'node:module';
 register('data:text/javascript,'+encodeURIComponent('export async function load(u,c,n){return u.endsWith(".txt")?{format:"module",source:"export default 0",shortCircuit:true}:n(u,c)}'));
 const{netlykill}=await import('./src/index.js');
-const gildi=fs.readFileSync('src/gildi.txt','utf8');
+const gildi=fs.readFileSync('src/gildi.txt','utf8'),gildiOrd=fs.readFileSync('src/gildi-ord.txt','utf8');
 
 // Sjálfur stigakóði leiksins, tekinn beint úr index.html
 const html=fs.readFileSync('../leikur/index.html','utf8');
 const buti=html.slice(html.indexOf('/* ---------- orðalisti'),html.indexOf('/* ---------- prjón'));
 const saekja=async f=>{const t=fs.readFileSync('../leikur/'+f,'utf8');return{ok:true,text:async()=>t,json:async()=>JSON.parse(t)}};
-const L=new Function('fetch',buti+';return{load,count,common,cshare,gamePts,isRare,runs}')(saekja);
+const L=new Function('fetch',buti+';return{load,count,common,cshare,gamePts,isRare,runs,saekjaSam,samset,ordDagsins}')(saekja);
 await L.load();
 const dagar=n=>new Date(Date.UTC(2026,11,26)+n*864e5).toISOString().slice(0,10);
 
@@ -32,6 +32,17 @@ test('þjónn og leikur reikna sömu stig',()=>{
     }
     assert.equal(reikna(gildi,dagar(n),g.rounds.map(c=>c.found)).stig,L.gamePts(g),dagar(n));
   }
+});
+test('þjónn og leikur reikna sömu stig fyrir orð dagsins',async()=>{
+  await L.saekjaSam();const fjoldi=JSON.parse(gildiOrd.split('\n',1)[0]).o;
+  for(let n=0;n<fjoldi+3;n++){
+    const r=L.ordDagsins(n),g={cls:'n',sam:true,rounds:[]},c={t:'s',r,found:[]},ord=[...L.samset(r).keys()],alg=L.common(c,g).map(o=>o.w);
+    assert.ok(alg.length>=20,r);
+    let s=0;c.found=[...new Set(n%3?[...alg.filter((_,i)=>i%(n%3+1)===0),...ord.filter((_,i)=>i%9===0)]:alg)].slice(0,80).filter(w=>(s+=w.length)<=1200);
+    c.step=Math.floor(L.cshare(c,g)/10+1e-9)*10;g.rounds.push(c);
+    assert.equal(reiknaOrd(gildiOrd,dagar(n),[[...c.found,c.found[0],'uppspuni']].map(x=>x.slice(0,80))).stig,L.gamePts(g),r);
+  }
+  assert.equal(reiknaOrd(gildiOrd,dagar(1),[[],[],[]]),null);assert.ok(reiknaOrd(gildiOrd,dagar(1),[Array(81).fill('a')]).villa);
 });
 test('uppspuni og tvítekning gefa ekkert',()=>{
   const a=reikna(gildi,'2026-12-27',[['dagur'],[],[]]);
