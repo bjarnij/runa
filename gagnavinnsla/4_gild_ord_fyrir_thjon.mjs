@@ -24,6 +24,6 @@ for(const[b,p,endingar]of nafnord)for(const e of endingar){
 // Fyrsta línan: fjöldi runa af hverri tegund. Svo „tegund+númer runa orð orð …“.
 // * = algengt orð sem telur í áfanga, + = óalgengt orð sem gefur aukastig, annars ekkert merki
 const ut=[JSON.stringify(Object.fromEntries(runur.map(x=>[x.teg,x.runur.length])))];
-for(const{teg,runur:a}of runur)a.forEach((r,i)=>ut.push([teg+i,r,...[...gild.get(teg+r)].map(w=>w+(!algeng.has(w)?'+':fits(w,teg,r)&&!/[cqwz]/.test(w)?'*':''))].join(' ')));
+for(const{teg,runur:a}of runur)a.forEach((r,i)=>ut.push([teg+i,r,...[...gild.get(teg+r)].map(w=>w+(!algeng.has(w)?'+':fits(w,teg,r)?'*':''))].join(' ')));
 fs.writeFileSync('thjonn/src/gildi.txt',ut.join('\n')+'\n');
 console.log(ut.length-1,'runur');

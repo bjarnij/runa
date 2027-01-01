@@ -8,7 +8,7 @@ const BEYGING={2:2.5,3:1.35,4:1.35,5:1.35}; // fleiri orð en þetta í beygðum
 const EINSLEIT=.6;  // stærsta hlutfall orða sem má eiga sama staf næst rununni, annars er hún bútur úr lengri runu
 const les=f=>fs.readFileSync('leikur/'+f,'utf8'),mynstur=JSON.parse(les('mynstur.json')).map(x=>x.split('|'));
 const FORLIDIR=['af','út','um','inn','upp','sam','við','með','fram','yfir','undir','fyrir','undan','eftir','aðal'];
-const V=/[aáeéiíoóuúyýæö]/,utan=/[cqwz]/; // c, q, w og z eru ekki á skjályklaborðinu
+const V=/[aáeéiíoóuúyýæö]/,utan=/[cqwz]/; // runur eiga ekki að innihalda c, q, w eða z
 const ord=new Map,myndir=new Set(FORLIDIR);
 for(const l of les('ord.csv').trimEnd().split('\n').slice(1)){
   const[p,c,s,m]=l.split(',');for(const e of mynstur[+m])myndir.add(p+e);if(c!=='n'||s!=='1')continue;

@@ -70,8 +70,9 @@ label input{position:absolute;opacity:0;inset:0}
 #slot .car{width:3px;height:32px;background:var(--red);margin:0 1px;border-radius:2px;animation:bl 1s steps(2) infinite}
 @keyframes bl{50%{opacity:0}}
 #kb{background:var(--deep);padding:7px 4px max(8px,env(safe-area-inset-bottom,0px));display:grid;gap:7px}
-#kb div{display:flex;gap:5px;justify-content:center}
-#kb button{flex:1 1 0;max-width:62px;height:clamp(38px,6.6vh,50px);padding:0;background:var(--key);font-size:21px;border-radius:7px}
+#kb div{display:flex;gap:4px;justify-content:center}
+#kb button{flex:1 1 0;max-width:62px;height:clamp(38px,6.6vh,50px);padding:0;background:var(--key);font-size:21px;border-radius:7px;position:relative;-webkit-touch-callout:none}
+#kb button::after{content:'';position:absolute;inset:-3.5px -2px} /* bilið milli takka tilheyrir næsta takka */
 #kb .acc button{height:clamp(36px,5.6vh,44px);background:#1d525d}
 #kb button:active,#kb button.hit{background:var(--wool);color:var(--deep)}
 #kb .w{flex:1.5;max-width:90px}
@@ -263,7 +264,7 @@ const seenCommon=new WeakMap;
 // Algeng orð sem passa í lotuna, þau þekktustu fyrst
 function common(c,g){
   let a=seenCommon.get(c);if(a)return a;
-  a=rows.filter(r=>r.s&&g.cls.includes(r.c)).map(r=>({w:base(r),c:r.c,i:r.i})).filter(o=>fits(o.w,c.t,c.r)&&!/[cqwz]/.test(o.w)); // c, q, w og z eru ekki á skjályklaborðinu
+  a=rows.filter(r=>r.s&&g.cls.includes(r.c)).map(r=>({w:base(r),c:r.c,i:r.i})).filter(o=>fits(o.w,c.t,c.r));
   a.sort((x,y)=>Math.log(x.i+30)+x.w.length*.18-Math.log(y.i+30)-y.w.length*.18);
   const u=new Set;a=a.filter(o=>!u.has(o.w)&&u.add(o.w));
   seenCommon.set(c,a);return a;
@@ -642,13 +643,21 @@ function submit(){
   no(`„${tries[0]}“ er ekki á listanum`,tries[0]);
 }
 function keyboard(){
-  const L=[[...'áéýúíóö'],[...'ertyuiopð'],[...'asdfghjklæ'],[...'þxvbnm']],c=cur();
+  const L=[[...'áéýúíó'],[...'qwertyuiopð'],[...'asdfghjklæö'],[...'zxcvbnmþ']],c=cur();stop();
   const b=(k,h,cl='',l='')=>`<button data-k="${k}" class="${cl}"${l?` aria-label="${l}"`:''}>${h}</button>`;
   $('kb').innerHTML=L.map((r,i)=>`<div class="${i?'':'acc'}">${r.map(k=>b(k,k)).join('')}${i===3?b('back','⌫','w','Eyða staf'):''}</div>`).join('')+`<div>${b('clear','Hreinsa','clr')}${c.t==='i'?b(c.r,c.r,'run','Setja inn '+c.r):''}${b('enter','Staðfesta','go')}</div>`;
 }
-let rep=0;const stop=()=>{clearTimeout(rep);clearInterval(rep)};
-$('kb').addEventListener('pointerdown',e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;e.preventDefault();key(k);if(k==='back'){stop();rep=setTimeout(()=>{rep=setInterval(()=>key('back'),70)},400)}});
+// Broddstafur kemur í stað stafsins ef takkanum er haldið inni
+const BRODD={a:'á',e:'é',i:'í',o:'ó',u:'ú',y:'ý'};
+let rep=0,held=null;
+const stop=()=>{clearTimeout(rep);clearInterval(rep);if(held){held.textContent=held.dataset.k;held.classList.remove('hit');held=null}};
+function brodd(q,k){
+  if(G?.view!=='play'||G.stale||!G.typed.endsWith(k))return;
+  G.typed=G.typed.slice(0,-1)+BRODD[k];held=q;q.textContent=BRODD[k];q.classList.add('hit');paint();
+}
+$('kb').addEventListener('pointerdown',e=>{const q=e.target.closest('button'),k=q?.dataset.k;if(!k)return;e.preventDefault();stop();const n=G?.stale?0:G?.typed.length;key(k);if(BRODD[k]&&G?.typed.length>n)rep=setTimeout(brodd,400,q,k);if(k==='back'){rep=setTimeout(()=>{rep=setInterval(()=>key('back'),70)},400)}});
 for(const v of['pointerup','pointercancel','blur'])addEventListener(v,stop);
+$('kb').addEventListener('contextmenu',e=>e.preventDefault());
 $('kb').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.k;if(k&&e.detail===0)key(k)}); // skjálesarar
 let dead=false;
 addEventListener('keydown',e=>{
@@ -657,7 +666,7 @@ addEventListener('keydown',e=>{
   let k=e.key.length===1?e.key.toLowerCase():e.key;
   if(k==='Enter'||k==='Backspace'){if(k==='Enter'&&e.target.id==='end')return;e.preventDefault();return key(k==='Enter'?'enter':'back')}
   if(k==='´'||k==="'"){dead=true;return}
-  if(/^[a-záéíóúýðþæö]$/.test(k)){if(dead)k=({a:'á',e:'é',i:'í',o:'ó',u:'ú',y:'ý'})[k]||k;dead=false;e.preventDefault();key(k);const q=[...$('kb').querySelectorAll('button')].find(b=>b.dataset.k===k);if(q){q.classList.add('hit');setTimeout(()=>q.classList.remove('hit'),110)}}
+  if(/^[a-záéíóúýðþæö]$/.test(k)){if(dead)k=BRODD[k]||k;dead=false;e.preventDefault();key(k);const q=[...$('kb').querySelectorAll('button')].find(b=>b.dataset.k===k);if(q){q.classList.add('hit');setTimeout(()=>q.classList.remove('hit'),110)}}
 });
 const VEL=50; // hlutfall algengra orða í lotu sem telst mjög vel gert
 function finish(){clearInterval(timer);G.typed='';G.stale=false;say('');G.view='round';view();const c=cur();if(cshare(c,G)>=(TAFLA_A&&G.daily?100:VEL)&&c.full==null)confetti()}
