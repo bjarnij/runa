@@ -37,7 +37,7 @@ test('þjónn og leikur reikna sömu stig fyrir orð dagsins',async()=>{
   await L.saekjaSam();const fjoldi=JSON.parse(gildiOrd.split('\n',1)[0]).o;
   for(let n=0;n<fjoldi+3;n++){
     const r=L.ordDagsins(n),g={cls:'n',sam:true,rounds:[]},c={t:'s',r,found:[]},ord=[...L.samset(r).keys()],alg=L.common(c,g).map(o=>o.w);
-    assert.ok(alg.length>=20,r);
+    assert.ok(alg.length>=12,r);
     let s=0;c.found=[...new Set(n%3?[...alg.filter((_,i)=>i%(n%3+1)===0),...ord.filter((_,i)=>i%9===0)]:alg)].slice(0,80).filter(w=>(s+=w.length)<=1200);
     c.step=Math.floor(L.cshare(c,g)/10+1e-9)*10;g.rounds.push(c);
     assert.equal(reiknaOrd(gildiOrd,dagar(n),[[...c.found,c.found[0],'uppspuni']].map(x=>x.slice(0,80))).stig,L.gamePts(g),r);

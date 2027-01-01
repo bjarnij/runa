@@ -2,13 +2,14 @@
 Keyra úr gagnavinnsla/gogn (þar sem bin.pkl og w.pkl eru): venv/bin/python ../7_samsetningar.py ../../leikur"""
 import pickle,json,sys
 from collections import defaultdict
-LO,HI=20,160      # fjöldi algengra samsetninga sem orð í boði þarf að eiga
+LO,HI=12,400      # fjöldi algengra samsetninga sem orð í boði þarf að eiga
 UT={'URE','SJALD','GAM','SKALD','FORN','VILLA','OTOK','STAD','NID','OVID'}
 FELA={'negri','surtur','hóra','mella','tík','kunta','píka','typpi','nauðgun','nauðgari','barnaníð','barnaníðingur','sjálfsvíg','sjálfsmorð','morð','fáviti','kynvilla','aumingi','hommi','lesbía','barnaklám','klám','kynferðisbrot','fjöldamorð','þjóðarmorð','kynfæri','samfarir'}
 # Nafnorð sem eru oftast viðskeyti í lok orðs: „ritari“ er ekki rit + ari
 VIDSKEYTI={'ari','una','ung','ill','all','ull','ingur','ang','ani','ald','and','inn','uður','ugi','iði','ind','ing','aldi','andi','ungur','ling','ur','un','in','an','ni','leiki','ning','ningur','lingur','ull','ía','ist','isti','ismi','erni','indi','sla','sli','ill','ell','ali','ili','ull','ega','era','ern','und','undi','ska','iska','ætti','ðir','átta','öld'}
 # Orð sem eru frekar forliðir, eru óljós ein og sér eða eru nær eingöngu til í samsetningum
-SLEPPA=set('alur andi aðal aðall auki eiga fjöl for frum grunn mar megin meðal mið mennska rannur raf sjálf var vari ver hjörtur dráttur tón lok loka lýður reið met tak herra lág burður gagn samtök far lögur laug mennt geð gengi færi mæli form rétt afli aðili ákvæði ferli vinnsla nýting vör skil bar merki'.split())
+SLEPPA=set('alur andi aðal aðall auki eiga fjöl for frum grunn mar megin meðal mið mennska rannur raf sjálf var vari ver hjörtur dráttur tón lok loka lýður reið met tak herra lág burður gagn samtök far lögur laug mennt geð gengi færi mæli form rétt afli aðili ákvæði ferli vinnsla nýting vör skil bar merki '
+  'krá ker öld eining áll ári landi stigi auður fat hita síma orða hóp samning læti hyggja geta vera veita æði mælir sögn eldi sendir fang grund bið mein ber síða jöfnuður skyn'.split())
 # Fyrri liður sem er oftast annað orð: viðburður er ekki af viður, listamaður ekki af listi, varaformaður ekki af vara
 EKKI={('viður','við'),('verkur','verk'),('listi','lista'),('bráð','bráða'),('vara','vara'),('heimur','heima')}
 L,F=pickle.load(open('bin.pkl','rb'))
@@ -36,7 +37,7 @@ HAUS=lambda h: h in FYRRI or fj.get(h,0)>=5
 def seinni(t): # nafnorð, eða samsetning sem er ekki skráð ein og sér
     return t in SEINNI or any(t[:i] in FYRRI and t[i:] in SEINNI for i in range(3,len(t)-2))
 def einfalt(w): return not any(w[i:] in SEINNI and HAUS(w[:i]) for i in range(2,len(w)-2))
-BOD=[o for o in ALG if 3<=len(o)<=7 and o in N and o not in SLEPPA and einfalt(o)]
+BOD=[o for o in ALG if 3<=len(o)<=8 and o in N and o not in SLEPPA and einfalt(o)]
 bod=set(BOD);fremst,aftast=defaultdict(dict),defaultdict(dict)
 for w in N:
     for i in range(2,len(w)-2):
