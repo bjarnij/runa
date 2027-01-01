@@ -1,5 +1,5 @@
 // Stigagjöf og gildisreglur. Reglurnar þurfa að vera þær sömu og í leikur/index.html, prof.mjs ber þetta saman.
-const BONUS=5,RARE=3,STEP=5,ALL=50,TEG=['b','i','e'],MAX_ORD=40,MAX_STAFIR=400; // meira en nokkur nær að slá inn á 60 sekúndum
+const BONUS=5,RARE=3,THRAD=3,STEP=5,ALL=50,TEG=['b','i','e'],MAX_ORD=40,MAX_STAFIR=400; // meira en nokkur nær að slá inn á 60 sekúndum
 const OFMIKID={villa:'Of mörg orð miðað við tímann'};
 export const GEYMA_DAGA=30;
 
@@ -33,7 +33,15 @@ export function reikna(gildi,dagur,lotur){
     for(const x of lina(gildi,runa)){const e=x.at(-1),f=e==='*'||e==='+'?e:'';gild.set(f?x.slice(0,-1):x,f);if(f==='*')algeng++}
     const fundin=[...new Set(l)].filter(w=>gild.has(w)),hitt=fundin.filter(w=>gild.get(w)==='*').length;
     const p=algeng?Math.floor(100*hitt/algeng/10+1e-9)*10:0;
-    stig+=fundin.reduce((a,w)=>a+w.length+(gild.get(w)==='+'?RARE:0),0)
+    // Nýir þræðir: orð með nýjum staf við hlið rununnar, mest einn á orð og fyrsta orðið telst ekki með
+    const s=new Set;let thr=0;
+    for(const w of fundin){
+      const i=t==='b'?(w.startsWith(r)?0:-1):t==='e'?(w.endsWith(r)?w.length-r.length:-1):w.indexOf(r,1);
+      if(i<0||w.length===r.length||(t==='i'&&i+r.length===w.length))continue;
+      const a=[t!=='b'&&'<'+w[i-1],t!=='e'&&'>'+w[i+r.length]].filter(x=>x&&!s.has(x));
+      if(a.length)thr++;for(const x of a)s.add(x);
+    }
+    stig+=THRAD*Math.max(0,thr-1)+fundin.reduce((a,w)=>a+w.length+(gild.get(w)==='+'?RARE:0),0)
       +STEP*Math.min(9,p/10)+(p>=100?ALL:0)
       +Math.round(BONUS*Math.min(100,100*fundin.length/Math.max(1,gild.size)));
     ord+=fundin.length;

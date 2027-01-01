@@ -19,7 +19,7 @@ const dagar=n=>new Date(Date.UTC(2026,11,26)+n*864e5).toISOString().slice(0,10);
 test('þjónn og leikur reikna sömu stig',()=>{
   let x=7;const rnd=()=>(x=(x*16807)%2147483647)/2147483647;
   for(let n=0;n<750;n+=5){ // 750 dagar ná yfir allar runur
-    const hlutfall=[0,.05,.2,.5,1][n/5%5],g={cls:'n',rounds:[]};
+    const hlutfall=[0,.05,.2,.5,1][n/5%5],g={cls:'n',thr:true,rounds:[]};
     for(const t of['b','i','e']){
       const a=L.runs[t],r=a[n%a.length],i=t+(n%a.length),l=gildi.slice(gildi.indexOf('\n'+i+' ')+1).split('\n',1)[0].split(' ');
       assert.equal(l[1],r);

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 const les=f=>fs.readFileSync('leikur/'+f,'utf8');
 const mynstur=JSON.parse(les('mynstur.json')).map(x=>x.split('|'));
 const runur=JSON.parse(les('runur.json'));
-const fits=(w,t,r)=>w.length>r.length&&(t==='b'?w.startsWith(r):t==='e'?w.endsWith(r):w.includes(r));
+const fits=(w,t,r)=>w.length>r.length&&(t==='b'?w.startsWith(r):t==='e'?w.endsWith(r):w.indexOf(r,1)>0&&w.indexOf(r,1)+r.length<w.length);
 const gild=new Map,lengdir=new Set;
 for(const{teg,runur:a}of runur)for(const r of a){gild.set(teg+r,new Set);lengdir.add(r.length)}
 const algeng=new Set,nafnord=[];
@@ -18,7 +18,7 @@ for(const[b,p,endingar]of nafnord)for(const e of endingar){
   for(const n of lengdir){
     if(w.length<=n)continue;
     gild.get('b'+w.slice(0,n))?.add(b);gild.get('e'+w.slice(-n))?.add(b);
-    for(let i=0;i+n<=w.length;i++)gild.get('i'+w.slice(i,i+n))?.add(b);
+    for(let i=1;i+n<w.length;i++)gild.get('i'+w.slice(i,i+n))?.add(b);
   }
 }
 // Fyrsta línan: fjöldi runa af hverri tegund. Svo „tegund+númer runa orð orð …“.

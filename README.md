@@ -2,7 +2,7 @@
 
 Íslenskur orðaleikur fyrir síma: https://bjarnij.github.io/runa/
 
-Þú færð stafarunu og finnur sem flest íslensk orð sem byrja á henni, innihalda hana eða enda á henni. `leikur/` er leikurinn sjálfur (engin þýðing, bara skrár á vefþjóni).
+Þú færð stafarunu og finnur sem flest íslensk orð sem byrja á henni, hafa hana inni í sér (með staf báðum megin) eða enda á henni. `leikur/` er leikurinn sjálfur (engin þýðing, bara skrár á vefþjóni).
 
 Keyra: `python3 -m http.server 8417 --directory leikur`
 
@@ -39,6 +39,7 @@ python3 -m venv venv && venv/bin/pip install islenska icegrams
 venv/bin/python gagnavinnsla/1_saekja_ord.py
 venv/bin/python gagnavinnsla/2_reikna_tidni.py
 venv/bin/python gagnavinnsla/3_byggja_lista.py leikur
+node gagnavinnsla/3b_skipta_runum.mjs           # skipta út runum sem eiga alltaf sama staf við hliðina, t.d. „ókn“
 node gagnavinnsla/5_runur_eftir_lengd.mjs      # runur með 2 til 5 stöfum fyrir frjálsan leik
 venv/bin/python gagnavinnsla/6_onnur_ord.py    # atviksorð og önnur orð sem gilda ekki, bara fyrir skilaboð
 node gagnavinnsla/4_gild_ord_fyrir_thjon.mjs   # gild orð fyrir stigaþjóninn, birta hann svo aftur

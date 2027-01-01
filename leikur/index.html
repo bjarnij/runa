@@ -129,8 +129,8 @@ label input{position:absolute;opacity:0;inset:0}
 
 <main id="about" hidden><div class="wrap">
 <h1 class="lead">Um leikinn</h1>
-<section class="txt"><h2>Orð sem gilda</h2><p>Beygingarmyndir gilda, en hvert orð telst bara einu sinni: „hestur“ og „hestinum“ er sama orðið. Mjög sjaldgæf orð eru ekki með.</p></section>
-<section class="txt"><h2>Stigin</h2><p>Hver stafur í orðinu gefur eitt stig, talið í grunnmynd þess. Gilt orð sem telst ekki algengt fær ✦ og 3 aukastig. Þú færð líka 5 aukastig fyrir hver 10% af algengu orðunum og 50 þegar þú nærð þeim öllum. Í lok lotu bætast við 5 stig fyrir hvert prósent sem þú náðir af öllum gildum orðum.</p></section>
+<section class="txt"><h2>Orð sem gilda</h2><p>Í annarri lotu þarf að vera stafur bæði á undan og eftir rununni. Beygingarmyndir gilda, en hvert orð telst bara einu sinni: „hestur“ og „hestinum“ er sama orðið. Mjög sjaldgæf orð eru ekki með.</p></section>
+<section class="txt"><h2>Stigin</h2><p>Hver stafur í orðinu gefur eitt stig, talið í grunnmynd þess. Gilt orð sem telst ekki algengt fær ✦ og 3 aukastig. Þú færð líka 5 aukastig fyrir hver 10% af algengu orðunum og 50 þegar þú nærð þeim öllum. Nýr þráður gefur 3 aukastig, þegar stafur við hlið rununnar er annar en í orðunum sem eru komin. Í lok lotu bætast við 5 stig fyrir hvert prósent sem þú náðir af öllum gildum orðum.</p></section>
 <section class="txt"><h2>Hvaðan orðin koma</h2><p>Orðin eru úr <a href="https://bin.arnastofnun.is">Beygingarlýsingu íslensks nútímamáls</a>, Stofnun Árna Magnússonar í íslenskum fræðum. Höfundur og ritstjóri: Kristín Bjarnadóttir. Listinn er síaður eftir orðtíðni úr Icegrams frá <a href="https://github.com/mideind">Miðeind</a> og er með leyfinu <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.is">CC BY-SA 4.0</a>.</p></section>
 <section class="txt"><h2>Kóðinn</h2><p>Leikurinn er opinn hugbúnaður með leyfinu AGPL-3.0. <a href="https://github.com/bjarnij/runa">Kóðinn er á GitHub</a>.</p></section>
 <section class="txt"><h2>Persónuvernd</h2><p>Við teljum heimsóknir og hve oft leikur er byrjaður og kláraður og hvaða lotur eru spilaðar með <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>. Það notar ekki vafrakökur og vistar ekki IP-tölur. Met, stillingar, gælunafn og leikir síðustu 30 daga geymast í vafranum þínum svo leikurinn virki, en ekki í vafrakökum. <span id="priv-an">Orðin sem þú skrifar, stigin og stillingarnar fara aldrei úr vafranum þínum.</span><span id="priv-med">Orðin sem þú skrifar, stigin og stillingarnar fara ekki úr vafranum þínum nema þú sendir stigin þín á stigatöflu dagsins. Þá sendir leikurinn gælunafnið og orðin sem þú fannst. Þjónninn reiknar stigin úr orðunum en geymir þau ekki, bara gælunafnið, daginn, stigin, fjölda orða og dulkóðaðan lykil svo þú getir eytt færslunni. Færslunni er eytt sjálfkrafa eftir 30 daga og þú getur eytt henni sjálfur á úrslitaskjánum sama dag. Ef þú átt færslu á töflunni sækir leikurinn sætið þitt þegar þú opnar hann og geymir það í vafranum þínum. Taflan er hýst hjá <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, sem sér IP-töluna þína þegar taflan er sótt, en við geymum hana ekki.</span> Spurningum má beina til Bjarna Þórs Jónssonar <a href="https://github.com/bjarnij/runa/issues">á GitHub</a>.</p></section>
@@ -140,7 +140,7 @@ label input{position:absolute;opacity:0;inset:0}
 <main id="kynning" hidden><div class="wrap">
 <h1 class="lead">Fyrsta skiptið?</h1>
 <p>Þú færð þrjár stafarunur, eina í einu, og 60 sekúndur til að finna orð með hverri. Til dæmis:</p>
-<div class="daemi"><b>dag-</b><span>dagur, dagblað, dagskrá</span><b>-rét-</b><span>frétt, réttur, afrétt</span><b>-jón</b><span>sjón, tjón, grjón</span></div>
+<div class="daemi"><b>dag-</b><span>dagur, dagblað, dagskrá</span><b>-rey-</b><span>breyting, þreyta, streymi</span><b>-jón</b><span>sjón, tjón, grjón</span></div>
 <p>Beygingarmyndir gilda líka, en hvert orð telst bara einu sinni.</p>
 <p>Leik dagsins geturðu bara spilað einu sinni á dag.</p>
 <div class="sec"><button class="big" id="kyn-daily">Spila leik dagsins</button>
@@ -232,7 +232,9 @@ function lookup(w){
   out.sort((a,b)=>(base(b)===w)-(base(a)===w)||a.i-b.i);
   return out.map(r=>({base:base(r),c:r.c}));
 }
-const fits=(w,t,r)=>w.length>r.length&&(t==='b'?w.startsWith(r):t==='e'?w.endsWith(r):w.includes(r));
+// Í annarri lotu þarf að vera stafur bæði á undan og eftir rununni
+const inniI=(w,r)=>{const i=w.indexOf(r,1);return i>0&&i+r.length<w.length};
+const fits=(w,t,r)=>w.length>r.length&&(t==='b'?w.startsWith(r):t==='e'?w.endsWith(r):inniI(w,r));
 
 // Öll uppflettiorð sem gilda í lotunni: n = einhver orðmynd passar, g = grunnmyndin passar
 function count(t,r,cls){
@@ -243,6 +245,11 @@ function count(t,r,cls){
 /* ---------- stig ---------- */
 const BONUS=5; // aukastig fyrir hvert prósent af gildum orðum
 const RARE=3; // aukastig fyrir hvert óalgengt orð
+const THRAD=3; // aukastig fyrir nýjan þráð: orð með nýjum staf við hlið rununnar. Fyrsta orð lotunnar telst ekki með
+// Stafirnir við hlið rununnar: á eftir, á undan, eða báðir í lotu 2. Úr grunnmyndinni, því þjónninn fær bara hana
+const vid=(w,t,r)=>{if(!fits(w,t,r))return[];const i=t==='b'?0:t==='e'?w.length-r.length:w.indexOf(r,1);return[t!=='b'&&'<'+w[i-1],t!=='e'&&'>'+w[i+r.length]].filter(Boolean)};
+// Hvert orð gefur mest einn þráð, líka þótt báðir stafirnir séu nýir
+const thraedir=(c,g)=>{if(!g.thr)return 0;const s=new Set;let n=0;for(const w of c.found){const a=vid(w,c.t,c.r).filter(x=>!s.has(x));if(a.length)n++;for(const x of a)s.add(x)}return Math.max(0,n-1)}; // g.thr vantar í leiki frá því áður en þræðirnir komu
 const pts=w=>w.length;
 const need=(c,g)=>c.n??=count(c.t,c.r,g.cls).n; // eldri vistaðir leikir eiga ekki töluna
 const share=(c,g)=>Math.min(100,100*c.found.length/Math.max(1,need(c,g)));
@@ -251,7 +258,7 @@ const rares=(c,g)=>c.found.filter(w=>isRare(w,g)).length;
 const STEP=5,ALL=50; // aukastig fyrir hver 10% af algengum orðum upp í 90%, og fyrir 100%
 const stepPts=p=>STEP*Math.min(9,Math.floor((p||0)/10))+(p>=100?ALL:0);
 const HINT=5; // stig sem hver vísbending kostar
-const wordPts=(c,g)=>letterPts(c)+RARE*rares(c,g)+stepPts(c.step)-HINT*(c.hints||0);
+const wordPts=(c,g)=>letterPts(c)+RARE*rares(c,g)+THRAD*thraedir(c,g)+stepPts(c.step)-HINT*(c.hints||0);
 const bonus=(c,g)=>Math.round(BONUS*share(c,g));
 const roundPts=(c,g)=>Math.max(0,wordPts(c,g)+bonus(c,g));
 const gamePts=g=>g.rounds.reduce((a,c)=>a+roundPts(c,g),0);
@@ -477,11 +484,11 @@ function start(daily,aefing){ // aefing: úr kynningunni. Án tímamarka, vísbe
   const fast=daily||aefing,len=fast?0:+valid('len'); // 0 = blandað
   const pick=t=>{const a=(runsLen[len]??runs)[t],n=dayNo(),dagsins=a[((n%a.length)+a.length)%a.length];if(daily)return dagsins;
     // æfingin má ekki ljóstra upp runum dagsins eða nota dæmin úr kynningunni
-    const seen=aefing?['dag','rét','jón',dagsins].map(r=>t+r):store.get('seen',[]),b=a.filter(r=>!seen.includes(t+r));const valin=()=>(b.length?b:a)[Math.floor(Math.random()*(b.length||a.length))];let r=valin();
+    const seen=aefing?['dag','rey','jón',dagsins].map(r=>t+r):store.get('seen',[]),b=a.filter(r=>!seen.includes(t+r));const valin=()=>(b.length?b:a)[Math.floor(Math.random()*(b.length||a.length))];let r=valin();
     for(let j=0;j<20&&aefing&&common({t,r},{cls:'n'}).length<60;j++)r=valin(); // auðveldar runur í æfingunni
     if(!aefing)store.set('seen',[t+r,...seen].slice(0,120));return r};
   const cls=fast?'n':valid('cls'), sec=daily?60:aefing?0:+valid('sec');
-  G={daily,aefing,day:today(),cls,sec,len,k:0,view:'cover',typed:'',stale:false,rounds:['b','i','e'].map(t=>{
+  G={daily,aefing,thr:true,day:today(),cls,sec,len,k:0,view:'cover',typed:'',stale:false,rounds:['b','i','e'].map(t=>{
     let r=pick(t),k=count(t,r,cls);
     // beygingarendingar sagna og lýsingarorða (t.d. -ust) gæfu þúsundir auðveldra orða
     for(let j=0;j<10&&cls!=='n'&&k.n>1.35*k.g;j++){r=pick(t);k=count(t,r,cls)}
@@ -502,7 +509,7 @@ function view(){
   if(G.view!=='play'){
     $('cover').innerHTML=G.view==='full'?`<div class="run">100%</div><h2>Þú fannst öll algengu orðin!</h2><p><b>+${ALL} stig</b></p><p>${common(c,G).length} orð á ${klukka(c.full)}${c.hints?`, ${visb(c.hints)}`:''}</p><button class="big alt" id="go">Leita að fleiri orðum</button><button class="big" id="done">Ljúka lotu</button>`
     :G.view==='spurt'?`<h2>Vel gert!</h2><p>Þú fannst þessi orð:</p>${chips(G.rounds.flatMap(c=>c.found))}<p>Viltu hefja leik dagsins?<br><span class="dim">Hann er í þremur lotum, 60 sekúndur hver.</span></p><button class="big" id="done">Spila leik dagsins</button><button class="big alt" id="go">Æfa mig meira</button>`
-    :G.view==='cover'?`<p class="dim">${G.aefing?'Æfing, lota':'Lota'} ${G.k+1} af 3</p><h2>${what} sem ${TXT[c.t]}</h2><div class="run">${esc(c.r)}</div><p>${ibodi(common(c,G).length,need(c,G))}</p><p class="dim">${{b:'Runan er komin í reitinn. Þú skrifar bara framhaldið.',i:'Runan má vera hvar sem er í orðinu og er einn takki á lyklaborðinu.',e:'Runan er komin í reitinn. Þú skrifar bara það sem kemur á undan.'}[c.t]}</p><button class="big alt" id="go">Byrja</button>${G.k?'':'<button class="quiet" id="leave">Til baka</button>'}`
+    :G.view==='cover'?`<p class="dim">${G.aefing?'Æfing, lota':'Lota'} ${G.k+1} af 3</p><h2>${what} sem ${TXT[c.t]}</h2><div class="run">${esc(c.r)}</div><p>${ibodi(common(c,G).length,need(c,G))}</p><p class="dim">${{b:'Runan er komin í reitinn. Þú skrifar bara framhaldið.',i:'Það þarf að vera stafur bæði á undan og eftir rununni. Hún er einn takki á lyklaborðinu.',e:'Runan er komin í reitinn. Þú skrifar bara það sem kemur á undan.'}[c.t]}</p>${!G.thr?'':`<p class="dim">Nýr þráður: orð með nýjum staf ${{b:'á eftir',i:'á undan eða eftir',e:'á undan'}[c.t]} rununni gefur ${THRAD} aukastig.</p>`}<button class="big alt" id="go">Byrja</button>${G.k?'':'<button class="quiet" id="leave">Til baka</button>'}`
     :`<h2>Leikurinn er í bið</h2><button class="big alt" id="go">Halda áfram</button>`;
     $('go').onclick=()=>{
       // brottfall sést á muninum milli lota; ekki telja aftur þegar haldið er áfram úr bið
@@ -541,7 +548,7 @@ function paint(){
 const visb=n=>`${n} ${n%10===1&&n%100!==11?'vísbending':'vísbendingar'}`;
 // Runan og fyrri helmingur hinna stafanna; einn stafur bætist við ef sama orð kemur aftur
 function mask(w,t,r,x){
-  const k=t==='b'?0:t==='e'?w.length-r.length:w.indexOf(r),free=w.length-r.length;let n=Math.min(free-1,(free>>1)+x),o='';
+  const k=t==='b'?0:t==='e'?w.length-r.length:w.indexOf(r,1),free=w.length-r.length;let n=Math.min(free-1,(free>>1)+x),o='';
   for(let i=0;i<w.length;i++){if(i===k){o+=`<i>${esc(r)}</i>`;i+=r.length-1}else o+=n-->0?esc(w[i]):'•'}
   return o;
 }
@@ -573,7 +580,7 @@ function longer(c){
   const r=c.r,ws=common(c,G).filter(o=>!c.found.includes(o.w)).map(o=>o.w),M=new Map;
   if(!starts){starts=new Map;for(const q of rows)if(q.s){const b=base(q);for(let k=2;k<=9&&k<=b.length;k++){const x=b.slice(0,k);starts.set(x,(starts.get(x)||0)+1)}}}
   for(const w of ws){
-    const k=c.t==='b'?0:c.t==='e'?w.length-r.length:w.indexOf(r),e=k+r.length,mx=c.t==='e'?2:3;
+    const k=c.t==='b'?0:c.t==='e'?w.length-r.length:w.indexOf(r,1),e=k+r.length,mx=c.t==='e'?2:3;
     for(let a=c.t==='b'?0:Math.max(0,k-mx);a<=k;a++)for(let z=e;z<=(c.t==='e'?e:Math.min(w.length,e+mx));z++){const n=k-a+z-e;if(n&&n<=mx){const x=w.slice(a,z);M.set(x,(M.get(x)||0)+1)}}
   }
   const a=[...M].filter(([x,n])=>n>=4&&n<=Math.max(6,ws.length*.35)
@@ -631,11 +638,11 @@ function submit(){
   // líka í lagi að skrifa allt orðið þótt runan sé komin í reitinn
   const tries=t==='i'?[x]:[t==='b'?r+x:x+r,...(fits(x,t,r)?[x]:[])];
   const no=(m,bad)=>{G.stale=true;if(bad&&!c.bad.includes(bad))c.bad.push(bad);say(m,'no');paint();const s=$('slot');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')};
-  if(!fits(tries[0],t,r))return no(x===r?'Orðið þarf að vera lengra en runan':`Það vantar „${r}“ í orðið`);
+  if(!fits(tries[0],t,r))return no(t==='i'&&x.includes(r)?`Það þarf staf ${x===r?'á undan og eftir':x.startsWith(r)?'á undan':'á eftir'} „${r}“`:x===r?'Orðið þarf að vera lengra en runan':`Það vantar „${r}“ í orðið`);
   let other=null,dup=null; // other: orðflokkur orðs sem er til en gildir ekki
   for(const w of tries){
     const all=lookup(w),ok=all.filter(o=>G.cls.includes(o.c)),fresh=ok.find(o=>!c.found.includes(o.base));
-    if(fresh){c.found.push(fresh.base);G.typed='';const inn=inni(fresh.base),extra=(isRare(fresh.base,G)?` · ✦ ${inn?'':'óalgengt '}+${RARE}`:'')+award(fresh.base);say(`${inn?'':fresh.base===w?w+' ':`${w} (${fresh.base}) `}+${pts(fresh.base)}${extra}${inn}`,'ok');paint();$('found').querySelector('.chip').classList.add('new');$('found').scrollTop=0;if(G.aefing&&!G.spurt&&G.view==='play'&&total()>=3){G.spurt=true;G.view='spurt'}if(G.view!=='play')view();return}
+    if(fresh){const thr=thraedir(c,G);c.found.push(fresh.base);G.typed='';const ny=thraedir(c,G)>thr,inn=ny?'':inni(fresh.base),extra=(isRare(fresh.base,G)?` · ✦ ${inn||ny?'':'óalgengt '}+${RARE}`:'')+(ny?` · nýr þráður +${THRAD}`:'')+award(fresh.base);const ord=inn?'':fresh.base===w?w+' ':`${w} (${fresh.base}) `,stig=`+${pts(fresh.base)}${extra}${inn}`;say((ord+stig).length>40?stig:ord+stig,'ok');paint();$('found').querySelector('.chip').classList.add('new');$('found').scrollTop=0;if(G.aefing&&!G.spurt&&G.view==='play'&&total()>=3){G.spurt=true;G.view='spurt'}if(G.view!=='play')view();return}
     if(ok.length)dup??=ok[0].base;else{const k=onnur.get(w)??CLS[all[0]?.c];if(k)other??=[w,k]}
   }
   if(dup)return no(`„${dup}“ er þegar komið`);
@@ -690,7 +697,7 @@ function results(){
   if(G.view==='round'){
     const c=cur(),all=missed(c),m=all.slice(0,14);
     el.innerHTML=`<p class="lead">${G.cls==='n'?'Nafnorð':'Orð'} sem ${TXT[c.t]} „${esc(c.r)}“</p><p><span class="score">${roundPts(c,G)}</span> stig</p>
-    <div class="sum"><p><span>Stafir í ${c.found.length===1?'1 orði':c.found.length+' orðum'}</span><b>${letterPts(c)}</b></p>${rares(c,G)?`<p><span>Óalgeng orð ✦ (${rares(c,G)} × ${RARE})</span><b>+${RARE*rares(c,G)}</b></p>`:''}${c.step?`<p><span>${c.step}% af algengum orðum</span><b>+${stepPts(c.step)}</b></p>`:''}${c.hints?`<p><span>${visb(c.hints)}</span><b>−${HINT*c.hints}</b></p>`:''}<p><span>Bónus fyrir ${pct(share(c,G))} af ${af(need(c,G))}</span><b>+${bonus(c,G)}</b></p>${wordPts(c,G)+bonus(c,G)<0?'<p class="dim">Lota fer aldrei undir 0 stig.</p>':''}</div>
+    <div class="sum"><p><span>Stafir í ${c.found.length===1?'1 orði':c.found.length+' orðum'}</span><b>${letterPts(c)}</b></p>${rares(c,G)?`<p><span>Óalgeng orð ✦ (${rares(c,G)} × ${RARE})</span><b>+${RARE*rares(c,G)}</b></p>`:''}${thraedir(c,G)?`<p><span>Nýir þræðir (${thraedir(c,G)} × ${THRAD})</span><b>+${THRAD*thraedir(c,G)}</b></p>`:''}${c.step?`<p><span>${c.step}% af algengum orðum</span><b>+${stepPts(c.step)}</b></p>`:''}${c.hints?`<p><span>${visb(c.hints)}</span><b>−${HINT*c.hints}</b></p>`:''}<p><span>Bónus fyrir ${pct(share(c,G))} af ${af(need(c,G))}</span><b>+${bonus(c,G)}</b></p>${wordPts(c,G)+bonus(c,G)<0?'<p class="dim">Lota fer aldrei undir 0 stig.</p>':''}</div>
     <button class="big alt" id="next">${G.k<2?'Næsta lota':'Sjá úrslit'}</button>${G.aefing?'<button class="big" id="idag">Spila leik dagsins</button>':''}
     ${recap([c])}
     ${c.found.length?`<section class="sec"><h2>Þú fannst</h2>${chips(c.found)}</section>`:''}
