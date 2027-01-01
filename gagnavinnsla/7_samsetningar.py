@@ -44,12 +44,23 @@ for w in N:
         if h in FYRRI and seinni(t):
             for o in FYRRI[h]&bod: fremst[o][w]=i
         if t in bod and HAUS(h): aftast[t][w]=i
+# Orðið í miðjunni: grunn+skóla+kennari. Annar helmingurinn þarf sjálfur að vera skráð samsetning (grunnskóli eða
+# skólakennari), annars slæðast tilviljanir með eins og diskó+lag. Þessi orð gefa stig en teljast ekki í áfanga
+midja=defaultdict(dict);MYNDIR={f:os&bod for f,os in FYRRI.items() if len(f)>=3 and os&bod}
+for w in N:
+    for i in range(2,len(w)-4):
+        if not HAUS(w[:i]): continue
+        for j in range(i+3,len(w)-1):
+            f=w[i:j]
+            if f in MYNDIR and seinni(w[j:]):
+                for o in MYNDIR[f]:
+                    if w[:i]+o in N or w[i:] in fremst[o]: midja[o][w]=j
 ut={}
 for o in sorted(BOD):
     a={**fremst[o],**aftast[o]};a.pop(o,None);n=sum(w in ALG for w in a)
     if LO<=n<=HI: ut[o]=a
-# Snið: orð -> samsetningar með - á samskeytum, svo beygðar myndir finnist út frá seinni liðnum
-json.dump({o:' '.join(w[:i]+'-'+w[i:] for w,i in sorted(a.items())) for o,a in ut.items()},open(sys.argv[1]+'/samsetningar.json','w'),ensure_ascii=False,indent=0)
+# Snið: orð -> samsetningar með - á samskeytum, eða = ef orðið er í miðjunni, svo beygðar myndir finnist út frá seinni liðnum
+json.dump({o:' '.join([w[:i]+'-'+w[i:] for w,i in sorted(a.items())]+[w[:i]+'='+w[i:] for w,i in sorted(midja[o].items()) if w not in a]) for o,a in ut.items()},open(sys.argv[1]+'/samsetningar.json','w'),ensure_ascii=False,indent=0)
 print(len(ut),'orð í boði af',len(BOD),'| samsetningar',sum(map(len,ut.values())),'| þar af ekki í leiknum',sum(w not in LEIK for a in ut.values() for w in a))
 if len(sys.argv)>2:
     import random;random.seed(2)

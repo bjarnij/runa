@@ -136,7 +136,7 @@ label input{position:absolute;opacity:0;inset:0}
 <main id="about" hidden><div class="wrap">
 <h1 class="lead">Um leikinn</h1>
 <section class="txt"><h2>Orð sem gilda</h2><p>Í annarri lotu þarf að vera stafur bæði á undan og eftir rununni. Beygingarmyndir gilda, en hvert orð telst bara einu sinni: „hestur“ og „hestinum“ er sama orðið. Mjög sjaldgæf orð eru ekki með.</p></section>
-<section class="txt"><h2>Samsett orð</h2><p>Í frjálsum leik geturðu valið samsett orð í stað stafaruna. Þá færðu eitt orð og finnur nafnorð þar sem það er fremst eða aftast. Orð dagsins er sams konar leikur þar sem allir fá sama orðið og 2 mínútur, með eigin stigatöflu. Allar samsetningar í Beygingarlýsingu íslensks nútímamáls (BÍN) gilda, en áfangar miðast bara við þær algengu.</p></section>
+<section class="txt"><h2>Samsett orð</h2><p>Í frjálsum leik geturðu valið samsett orð í stað stafaruna. Þá færðu eitt orð og finnur samsett nafnorð með því. Orðið má vera fremst, í miðjunni eða aftast. Orð dagsins er sams konar leikur þar sem allir fá sama orðið og 2 mínútur, með eigin stigatöflu. Allar samsetningar í Beygingarlýsingu íslensks nútímamáls (BÍN) gilda, en áfangar miðast bara við algeng orð þar sem orðið er fremst eða aftast.</p></section>
 <section class="txt"><h2>Stigin</h2><p>Hver stafur í orðinu gefur eitt stig, talið í grunnmynd þess. Gilt orð sem telst ekki algengt fær ✦ og 3 aukastig. Þú færð líka 5 aukastig fyrir hver 10% af algengu orðunum og 50 þegar þú nærð þeim öllum. Nýr þráður gefur 3 aukastig, þegar stafur við hlið rununnar er annar en í orðunum sem eru komin. Í lok lotu bætast við 5 stig fyrir hvert prósent sem þú náðir af öllum gildum orðum.</p></section>
 <section class="txt"><h2>Hvaðan orðin koma</h2><p>Orðin eru úr <a href="https://bin.arnastofnun.is">Beygingarlýsingu íslensks nútímamáls</a>, Stofnun Árna Magnússonar í íslenskum fræðum. Höfundur og ritstjóri: Kristín Bjarnadóttir. Listinn er síaður eftir orðtíðni úr Icegrams frá <a href="https://github.com/mideind">Miðeind</a> og er með leyfinu <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.is">CC BY-SA 4.0</a>.</p></section>
 <section class="txt"><h2>Kóðinn</h2><p>Leikurinn er opinn hugbúnaður með leyfinu AGPL-3.0. <a href="https://github.com/bjarnij/runa">Kóðinn er á GitHub</a>.</p></section>
@@ -243,12 +243,12 @@ function lookup(w){
   out.sort((a,b)=>(base(b)===w)-(base(a)===w)||a.i-b.i);
   return out.map(r=>({base:base(r),c:r.c}));
 }
-// Samsett orð: orð í boði -> samsetningar úr BÍN með bandstriki á samskeytum. Sótt þegar sá leikur er valinn
+// Samsett orð: orð í boði -> samsetningar úr BÍN með - á samskeytum, eða = ef orðið er í miðjunni (þá er talan í kortinu neikvæð). Sótt þegar sá leikur er valinn
 let samgogn=null;const samkort=new Map;
 let orddagar=[]; // orð dagsins í röð, númer dagsins ræður
 async function saekjaSam(){if(samgogn)return;const[a,b]=await Promise.all(['samsetningar.json','ord-dagsins.json'].map(async f=>{const r=await fetch(f);if(!r.ok)throw Error(f);return r.json()}));orddagar=b;samgogn=a}
 const ordDagsins=n=>orddagar[((n%orddagar.length)+orddagar.length)%orddagar.length];
-const samset=r=>{let m=samkort.get(r);if(!m){m=new Map;for(const x of(samgogn?.[r]||'').split(' ')){const k=x.indexOf('-');if(k>0)m.set(x.slice(0,k)+x.slice(k+1),k)}samkort.set(r,m)}return m};
+const samset=r=>{let m=samkort.get(r);if(!m){m=new Map;for(const x of(samgogn?.[r]||'').split(' ')){const k=x.search(/[-=]/);if(k>0)m.set(x.slice(0,k)+x.slice(k+1),x[k]==='='?-k:k)}samkort.set(r,m)}return m};
 // Myndir orðsins fremst í algengum samsetningum, sú algengasta fyrst: leiga -> leigu
 function fremri(c){const M=samset(c.r),n=new Map;for(const o of common(c,{cls:'n'})){const k=M.get(o.w),f=o.w.slice(0,k);if(o.w.slice(k)!==c.r)n.set(f,(n.get(f)||0)+1)}return[...n].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 // Rétt mynd ef röng var notuð fremst: „leigabíll“ -> leigu
@@ -256,7 +256,7 @@ const rettmynd=(x,c)=>{const F=fremri(c);for(const a of new Set([...F,c.r]))if(x
 const myndir=c=>[...fremri(c).map(f=>[f,f+'-']),[c.r,'-'+c.r]];
 // Er y beygð mynd af t? Síðasti liðurinn beygist: „safnsfræðinginn“
 const beygt=(y,t)=>{for(let i=0;i<=t.length-3&&y.slice(0,i)===t.slice(0,i);i++)if(lookup(y.slice(i)).some(o=>o.c==='n'&&o.base===t.slice(i)))return true;return false};
-function samfinna(x,r){const M=samset(r),ut=M.has(x)?[x]:[];for(const[w,k]of M)if(w!==x&&x.startsWith(w.slice(0,k))&&beygt(x.slice(k),w.slice(k)))ut.push(w);return ut.map(b=>({base:b,c:'n'}))}
+function samfinna(x,r){const M=samset(r),ut=M.has(x)?[x]:[];for(const[w,q]of M){const k=Math.abs(q);if(w!==x&&x.startsWith(w.slice(0,k))&&beygt(x.slice(k),w.slice(k)))ut.push(w)}return ut.map(b=>({base:b,c:'n'}))}
 // Í annarri lotu þarf að vera stafur bæði á undan og eftir rununni
 const inniI=(w,r)=>{const i=w.indexOf(r,1);return i>0&&i+r.length<w.length};
 const fits=(w,t,r)=>t==='s'?samset(r).has(w):w.length>r.length&&(t==='b'?w.startsWith(r):t==='e'?w.endsWith(r):inniI(w,r));
@@ -296,7 +296,7 @@ const seenCommon=new WeakMap;
 // Algeng orð sem passa í lotuna, þau þekktustu fyrst
 function common(c,g){
   let a=seenCommon.get(c);if(a)return a;
-  a=rows.filter(r=>r.s&&g.cls.includes(r.c)).map(r=>({w:base(r),c:r.c,i:r.i})).filter(o=>fits(o.w,c.t,c.r));
+  a=rows.filter(r=>r.s&&g.cls.includes(r.c)).map(r=>({w:base(r),c:r.c,i:r.i})).filter(o=>c.t==='s'?samset(c.r).get(o.w)>0:fits(o.w,c.t,c.r)); // orð í miðjunni teljast ekki í áfanga
   a.sort((x,y)=>Math.log(x.i+30)+x.w.length*.18-Math.log(y.i+30)-y.w.length*.18);
   const u=new Set;a=a.filter(o=>!u.has(o.w)&&u.add(o.w));
   seenCommon.set(c,a);return a;
@@ -536,7 +536,7 @@ function view(){
   if(G.view!=='play'){
     $('cover').innerHTML=G.view==='full'?`<div class="run">100%</div><h2>Þú fannst öll algengu orðin!</h2><p><b>+${ALL} stig</b></p><p>${common(c,G).length} orð á ${klukka(c.full)}${c.hints?`, ${visb(c.hints)}`:''}</p><button class="big alt" id="go">Leita að fleiri orðum</button><button class="big" id="done">Ljúka lotu</button>`
     :G.view==='spurt'?`<h2>Vel gert!</h2><p>Þú fannst þessi orð:</p>${chips(G.rounds.flatMap(c=>c.found))}<p>Viltu hefja leik dagsins?<br><span class="dim">Hann er í þremur lotum, 60 sekúndur hver.</span></p><button class="big" id="done">Spila leik dagsins</button><button class="big alt" id="go">Æfa mig meira</button>`
-    :G.view==='cover'?`<p class="dim">${G.ordd?'Orð dagsins':c.t==='s'?'Samsett orð':`${G.aefing?'Æfing, lota':'Lota'} ${G.k+1} af 3`}</p><h2>${fyrirsogn(c)}</h2><div class="run${c.r.length>5?' langt':''}">${esc(c.r)}</div><p>${c.t==='s'?`<b>${common(c,G).length} ${eitt(common(c,G).length)?'algengt':'algeng'} orð</b>, og allar samsetningar í BÍN gilda`:ibodi(common(c,G).length,need(c,G))}</p><p class="dim">${{s:c.t==='s'&&`Orðið má vera fremst eða aftast og breytist stundum:</p><p class="myndir">${myndir(c).map(m=>`<b>${esc(m[1])}</b>`).join(' ')}`,b:'Runan er komin í reitinn. Þú skrifar bara framhaldið.',i:'Það þarf að vera stafur bæði á undan og eftir rununni. Hún er einn takki á lyklaborðinu.',e:'Runan er komin í reitinn. Þú skrifar bara það sem kemur á undan.'}[c.t]}</p>${!G.thr?'':`<p class="dim">Nýr þráður: orð með nýjum staf ${{b:'á eftir',i:'á undan eða eftir',e:'á undan'}[c.t]} rununni gefur ${THRAD} aukastig.</p>`}<button class="big alt" id="go">Byrja</button>${G.k?'':'<button class="quiet" id="leave">Til baka</button>'}`
+    :G.view==='cover'?`<p class="dim">${G.ordd?'Orð dagsins':c.t==='s'?'Samsett orð':`${G.aefing?'Æfing, lota':'Lota'} ${G.k+1} af 3`}</p><h2>${fyrirsogn(c)}</h2><div class="run${c.r.length>5?' langt':''}">${esc(c.r)}</div><p>${c.t==='s'?`<b>${common(c,G).length} ${eitt(common(c,G).length)?'algengt':'algeng'} orð</b>, og allar samsetningar í BÍN gilda`:ibodi(common(c,G).length,need(c,G))}</p><p class="dim">${{s:c.t==='s'&&`Orðið má vera fremst, í miðjunni eða aftast og breytist stundum:</p><p class="myndir">${myndir(c).map(m=>`<b>${esc(m[1])}</b>`).join(' ')}`,b:'Runan er komin í reitinn. Þú skrifar bara framhaldið.',i:'Það þarf að vera stafur bæði á undan og eftir rununni. Hún er einn takki á lyklaborðinu.',e:'Runan er komin í reitinn. Þú skrifar bara það sem kemur á undan.'}[c.t]}</p>${!G.thr?'':`<p class="dim">Nýr þráður: orð með nýjum staf ${{b:'á eftir',i:'á undan eða eftir',e:'á undan'}[c.t]} rununni gefur ${THRAD} aukastig.</p>`}<button class="big alt" id="go">Byrja</button>${G.k?'':'<button class="quiet" id="leave">Til baka</button>'}`
     :`<h2>Leikurinn er í bið</h2><button class="big alt" id="go">Halda áfram</button>`;
     $('go').onclick=()=>{
       // brottfall sést á muninum milli lota; ekki telja aftur þegar haldið er áfram úr bið
