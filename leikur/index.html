@@ -34,6 +34,7 @@ fieldset{border:0;padding:0;margin:0;display:flex;gap:6px}
 legend{padding:0 0 6px;font-weight:700}
 label{flex:1;position:relative;display:grid;place-items:center;text-align:center;min-height:46px;padding:6px;border-radius:10px;background:var(--deep);font-size:15px;line-height:1.15;cursor:pointer}
 label:has(:checked){background:var(--wool);color:var(--deep);font-weight:700}
+.tvo{flex:2}
 label input{position:absolute;opacity:0;inset:0}
 /* leikborð */
 #play{height:100%;max-width:600px;margin:0 auto;display:flex;flex-direction:column;position:relative}
@@ -136,10 +137,16 @@ label input{position:absolute;opacity:0;inset:0}
 
 <main id="setup" hidden><div class="wrap">
 <div><h1 class="lead">Frjáls leikur</h1>
-<p class="dim">Nýjar runur í hvert sinn. Þú ræður orðum og tíma.</p></div>
+<p class="dim">Nýjar runur í hvert sinn. Þú ræður stillingunum.</p></div>
 <fieldset id="fs-cls"><legend>Orð sem gilda</legend>
 <label><input type="radio" name="cls" id="cls-n" value="n" checked>Bara nafnorð</label>
 <label><input type="radio" name="cls" id="cls-a" value="nsl">Líka sagnorð og lýsingarorð</label></fieldset>
+<fieldset id="fs-len"><legend>Stafir í rununni</legend>
+<label class="tvo"><input type="radio" name="len" value="0" checked>Blandað</label>
+<label><input type="radio" name="len" value="2">2</label>
+<label><input type="radio" name="len" value="3">3</label>
+<label><input type="radio" name="len" value="4">4</label>
+<label><input type="radio" name="len" value="5">5</label></fieldset>
 <fieldset id="fs-sec"><legend>Tími í hverri lotu</legend>
 <label><input type="radio" name="sec" id="sec-60" value="60" checked>60 sek.</label>
 <label><input type="radio" name="sec" id="sec-90" value="90">90 sek.</label>
@@ -174,14 +181,14 @@ const show=(t,r)=>t==='b'?r+'-':t==='e'?'-'+r:'-'+r+'-';
 const ord=n=>n+' orð';
 
 /* ---------- orðalisti ---------- */
-let rows=[],pats=[],stems=new Map(),runs={};
+let rows=[],pats=[],stems=new Map(),runs={},runsLen={}; // runsLen: runur eftir lengd, bara í frjálsum leik
 const base=r=>r.p+pats[r.m][0];
 async function load(){
   const g=async f=>{const r=await fetch(f);if(!r.ok)throw Error(f);return r};
-  const [a,b,c]=await Promise.all([g('ord.csv').then(r=>r.text()),g('mynstur.json').then(r=>r.json()),g('runur.json').then(r=>r.json())]);
+  const [a,b,c,d]=await Promise.all([g('ord.csv').then(r=>r.text()),g('mynstur.json').then(r=>r.json()),g('runur.json').then(r=>r.json()),g('runur-lengd.json').then(r=>r.json())]);
   pats=b.map(x=>x.split('|'));
   a.trimEnd().split('\n').slice(1).forEach((l,i)=>{const [p,c,s,m]=l.split(',');const r={p,c,s:s==='1',m:+m,i};rows.push(r);const q=stems.get(p);q?q.push(r):stems.set(p,[r])});
-  c.forEach(x=>runs[x.teg]=x.runur);
+  c.forEach(x=>runs[x.teg]=x.runur);runsLen=d;
 }
 // Finnur uppflettiorð sem eiga þessa orðmynd, algengustu fyrst
 function lookup(w){
@@ -355,10 +362,11 @@ function lap(){if(!clock)return;const n=performance.now();cur().ms+=n-last;last=
 function run(on){lap();clock=on;last=performance.now()}
 function start(daily){
   page='';
-  const pick=t=>{const a=runs[t];if(daily){const n=dayNo();return a[((n%a.length)+a.length)%a.length]}
+  const len=daily?0:+valid('len'); // 0 = blandað
+  const pick=t=>{const a=(runsLen[len]??runs)[t];if(daily){const n=dayNo();return a[((n%a.length)+a.length)%a.length]}
     const seen=store.get('seen',[]),b=a.filter(r=>!seen.includes(t+r));const r=(b.length?b:a)[Math.floor(Math.random()*(b.length||a.length))];store.set('seen',[t+r,...seen].slice(0,120));return r};
-  const cls=daily?'n':document.querySelector('[name=cls]:checked').value, sec=daily?60:+document.querySelector('[name=sec]:checked').value;
-  G={daily,day:today(),cls,sec,k:0,view:'cover',typed:'',stale:false,rounds:['b','i','e'].map(t=>{
+  const cls=daily?'n':valid('cls'), sec=daily?60:+valid('sec');
+  G={daily,day:today(),cls,sec,len,k:0,view:'cover',typed:'',stale:false,rounds:['b','i','e'].map(t=>{
     let r=pick(t),k=count(t,r,cls);
     // beygingarendingar sagna og lýsingarorða (t.d. -ust) gæfu þúsundir auðveldra orða
     for(let j=0;j<10&&cls!=='n'&&k.n>1.35*k.g;j++){r=pick(t);k=count(t,r,cls)}
@@ -574,10 +582,10 @@ function results(){
     $('again').onclick=()=>{G=null;open('setup')};$('tohome').onclick=()=>{G=null;view()};
   }
 }
-const bkey=(c,s)=>'stig-'+c+s;
+const bkey=(c,s,l)=>'stig-'+c+s+(l>0?'-'+l:''); // blandað notar sömu lykla og áður en lengdin varð valkostur
 function save(){
   telja(G.daily?'klara-dagsins':'klara-frjals',G.daily?'Klára leik dagsins':'Klára frjálsan leik');
-  const k=G.daily?'stig-dagsins':bkey(G.cls,G.sec),b=store.get(k,0);
+  const k=G.daily?'stig-dagsins':bkey(G.cls,G.sec,G.len),b=store.get(k,0);
   if(gamePts(G)>b){G.rec=b>0;store.set(k,gamePts(G));if(G.rec&&!(TAFLA_A&&G.daily))confetti()} // fyrsti leikur telst ekki met
   if(G.daily){store.set('daily',G);nyklarad=true}
 }
@@ -589,7 +597,8 @@ function home(){
   $('daily').onclick=()=>{if(done){G=d;G.view='final';view()}else start(true)};
   best();
 }
-function best(){const c=document.querySelector('[name=cls]:checked').value,s=document.querySelector('[name=sec]:checked').value,b=store.get(bkey(c,s),0);$('best').hidden=!b;$('best').textContent=`Metið þitt með þessum stillingum: ${b} stig`}
+const valid=n=>document.querySelector(`[name=${n}]:checked`).value;
+function best(){const b=store.get(bkey(valid('cls'),valid('sec'),valid('len')),0);$('best').hidden=!b;$('best').textContent=`Metið þitt með þessum stillingum: ${b} stig`}
 $('free').onclick=()=>start(false);
 // Bakkhnappur símans fer líka af undirsíðu á forsíðuna
 const open=p=>{page=p;if(!history.state?.page)history.pushState({page:p},'');view()};
@@ -611,8 +620,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!G&&!page
 // Hætta við áður en fyrsta lota byrjar
 function leave(){const d=G.daily;G=null;d?view():open('setup')}
 addEventListener('popstate',()=>{if(G){if(G.view==='cover'&&!G.k)leave()}else if(page){page='';view()}});
-const opt=store.get('opt',null);if(opt)for(const n of['cls','sec'])for(const i of document.getElementsByName(n))i.checked=i.value===opt[n];
-$('setup').addEventListener('change',()=>{store.set('opt',{cls:document.querySelector('[name=cls]:checked').value,sec:document.querySelector('[name=sec]:checked').value});best()});
+const opt=store.get('opt',null);if(opt)for(const n of['cls','sec','len'])if(opt[n]!=null)for(const i of document.getElementsByName(n))i.checked=i.value===opt[n];
+$('setup').addEventListener('change',()=>{store.set('opt',{cls:valid('cls'),sec:valid('sec'),len:valid('len')});best()});
 const ro=new ResizeObserver(()=>{if(!G)drawHero();else if(['cover','play','pause','full'].includes(G.view))G.sec&&showTime()});ro.observe(document.body);
 hot?.snapshot?.(()=>({G}));
 const boot=d=>{drawHero();load().then(()=>{if(d?.G){G=d.G;if(G.view==='play')G.view='pause'}view()}).catch(()=>{$('daily').textContent='Ekki tókst að sækja orðin. Endurhladdu síðuna.'})};
