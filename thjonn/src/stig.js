@@ -49,7 +49,7 @@ export function reikna(gildi,dagur,lotur){
   return{stig,ord};
 }
 
-// Orð dagsins: ein tveggja mínútna lota með samsettum orðum. Hvorki þræðir né lokabónus
+// Orð dagsins: ein 90 sekúndna lota með samsettum orðum. Hvorki þræðir né lokabónus
 export function reiknaOrd(gildi,dagur,lotur){
   const n=dagnumer(dagur),m=JSON.parse(gildi.slice(0,gildi.indexOf('\n'))).o;
   if(n===null||!Array.isArray(lotur)||lotur.length!==1)return null;

@@ -124,7 +124,7 @@ label input{position:absolute;opacity:0;inset:0}
 <div class="sec"><button class="big" id="daily" disabled>Sæki orðalistann…</button>
 <p class="dim">Sömu runur fyrir alla í dag. Nafnorð, 60 sek. í lotu.</p><p id="stada" role="status" hidden></p></div>
 <div class="sec"><button class="big alt" id="ordd" disabled>Orð dagsins</button>
-<p class="dim">Samsett orð með sama orðinu fyrir alla. 2 mínútur.</p></div>
+<p class="dim">Samsett orð með sama orðinu fyrir alla. 90 sek.</p></div>
 <p class="or">eða</p>
 <div class="sec"><button class="big alt" id="tofree" disabled>Frjáls leikur</button>
 <p class="dim">Nýjar runur í hvert sinn. Þú ræður orðum og tíma.</p></div>
@@ -136,7 +136,7 @@ label input{position:absolute;opacity:0;inset:0}
 <main id="about" hidden><div class="wrap">
 <h1 class="lead">Um leikinn</h1>
 <section class="txt"><h2>Orð sem gilda</h2><p>Í annarri lotu þarf að vera stafur bæði á undan og eftir rununni. Beygingarmyndir gilda, en hvert orð telst bara einu sinni: „hestur“ og „hestinum“ er sama orðið. Mjög sjaldgæf orð eru ekki með.</p></section>
-<section class="txt"><h2>Samsett orð</h2><p>Í frjálsum leik geturðu valið samsett orð í stað stafaruna. Þá færðu eitt orð og finnur samsett nafnorð með því. Orðið má vera fremst, í miðjunni eða aftast. Orð dagsins er sams konar leikur þar sem allir fá sama orðið og 2 mínútur, með eigin stigatöflu. Allar samsetningar í Beygingarlýsingu íslensks nútímamáls (BÍN) gilda, en áfangar miðast bara við algeng orð þar sem orðið er fremst eða aftast.</p></section>
+<section class="txt"><h2>Samsett orð</h2><p>Í frjálsum leik geturðu valið samsett orð í stað stafaruna. Þá færðu eitt orð og finnur samsett nafnorð með því. Orðið má vera fremst, í miðjunni eða aftast. Orð dagsins er sams konar leikur þar sem allir fá sama orðið og 90 sekúndur, með eigin stigatöflu. Allar samsetningar í Beygingarlýsingu íslensks nútímamáls (BÍN) gilda, en áfangar miðast bara við algeng orð þar sem orðið er fremst eða aftast.</p></section>
 <section class="txt"><h2>Stigin</h2><p>Hver stafur í orðinu gefur eitt stig, talið í grunnmynd þess. Gilt orð sem telst ekki algengt fær ✦ og 3 aukastig. Þú færð líka 5 aukastig fyrir hver 10% af algengu orðunum og 50 þegar þú nærð þeim öllum. Nýr þráður gefur 3 aukastig, þegar stafur við hlið rununnar er annar en í orðunum sem eru komin. Í lok lotu bætast við 5 stig fyrir hvert prósent sem þú náðir af öllum gildum orðum.</p></section>
 <section class="txt"><h2>Hvaðan orðin koma</h2><p>Orðin eru úr <a href="https://bin.arnastofnun.is">Beygingarlýsingu íslensks nútímamáls</a>, Stofnun Árna Magnússonar í íslenskum fræðum. Höfundur og ritstjóri: Kristín Bjarnadóttir. Listinn er síaður eftir orðtíðni úr Icegrams frá <a href="https://github.com/mideind">Miðeind</a> og er með leyfinu <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.is">CC BY-SA 4.0</a>.</p></section>
 <section class="txt"><h2>Kóðinn</h2><p>Leikurinn er opinn hugbúnaður með leyfinu AGPL-3.0. <a href="https://github.com/bjarnij/runa">Kóðinn er á GitHub</a>.</p></section>
@@ -796,7 +796,7 @@ async function ordleikur(){
   b.textContent=o;if(G||page)return;
   const d=store.get('ordd',null);
   if(d?.day===today()){G=d;G.view='round'}
-  else{samlota(ordDagsins(dayNo()),120,{ordd:true});if(!history.state?.page)history.pushState({page:'leikur'},'')}
+  else{samlota(ordDagsins(dayNo()),90,{ordd:true});if(!history.state?.page)history.pushState({page:'leikur'},'')}
   view();
 }
 async function samleikur(){
