@@ -192,7 +192,7 @@ label input{position:absolute;opacity:0;inset:0}
 <label><input type="radio" name="len" value="5">5</label></fieldset>
 <fieldset id="fs-sec"><legend id="sectxt">Tími í hverri lotu</legend>
 <label><input type="radio" name="sec" id="sec-60" value="60" checked><span>60 sek.</span></label>
-<label><input type="radio" name="sec" id="sec-90" value="90"><span>90 sek.</span></label>
+<label><input type="radio" name="sec" id="sec-120" value="120"><span>2 mín.</span></label>
 <label class="breid"><input type="radio" name="sec" id="sec-0" value="0">Ótakmarkaður</label></fieldset>
 <p class="dim">Ef þú spilar án tímamarka geturðu beðið um vísbendingar. Hver þeirra kostar 5 stig.</p>
 <button class="big" id="free">Spila</button>
@@ -782,10 +782,11 @@ const nyr=()=>{try{return !Object.keys(localStorage).some(k=>k.startsWith('runa-
 $('kyn-daily').onclick=()=>{store.set('kynning',1);start(true)};
 $('kyn-aefa').onclick=()=>{store.set('kynning',1);start(false,true)};
 const valid=n=>document.querySelector(`[name=${n}]:checked`).value;
-// Samsett orð: ein lota sem er tvöfalt lengri
+// Samsett orð: ein lengri lota, 2 eða 3 mínútur eða ótakmarkað
+const samsek=()=>({60:120,120:180})[valid('sec')]||0;
 function tegund(){
   const s=valid('teg')==='s';$('fs-cls').hidden=$('fs-len').hidden=s;$('samtxt').hidden=!s;$('sectxt').textContent=s?'Tími':'Tími í hverri lotu';
-  $('sec-60').nextElementSibling.textContent=s?'2 mín.':'60 sek.';$('sec-90').nextElementSibling.textContent=s?'3 mín.':'90 sek.';
+  $('sec-60').nextElementSibling.textContent=s?'2 mín.':'60 sek.';$('sec-120').nextElementSibling.textContent=s?'3 mín.':'2 mín.';
 }
 const samlota=(r,sec,m)=>{const c={t:'s',r,found:[],bad:[],left:sec*1000,ms:0,step:0,marks:[],hints:0,hinted:{},longer:[],hint:null};G={sam:true,...m,day:today(),cls:'n',sec,len:0,k:0,view:'cover',typed:'',stale:false,rounds:[c]};c.n=common(c,G).length};
 // Orð dagsins: sama orðið fyrir alla, einu sinni á dag, með eigin stigatöflu
@@ -803,13 +804,13 @@ async function samleikur(){
   try{await saekjaSam()}
   catch{b.textContent='Tókst ekki að sækja. Reyna aftur';return}finally{b.disabled=false}
   b.textContent='Spila';if(page!=='setup'||G)return;
-  const a=Object.keys(samgogn),seen=store.get('seen-sam',[]),u=a.filter(w=>!seen.includes(w)&&w!==ordDagsins(dayNo())),v=u.length?u:a,r=v[Math.floor(Math.random()*v.length)],sec=2*valid('sec');
+  const a=Object.keys(samgogn),seen=store.get('seen-sam',[]),u=a.filter(w=>!seen.includes(w)&&w!==ordDagsins(dayNo())),v=u.length?u:a,r=v[Math.floor(Math.random()*v.length)],sec=samsek();
   store.set('seen-sam',[r,...seen].slice(0,150));page='';
   samlota(r,sec);
   if(!history.state?.page)history.pushState({page:'leikur'},'');
   view();
 }
-function best(){tegund();const b=store.get(valid('teg')==='s'?'stig-samsett'+2*valid('sec'):bkey(valid('cls'),valid('sec'),valid('len')),0);$('best').hidden=!b;$('best').textContent=`Metið þitt með þessum stillingum: ${b} stig`}
+function best(){tegund();const b=store.get(valid('teg')==='s'?'stig-samsett'+samsek():bkey(valid('cls'),valid('sec'),valid('len')),0);$('best').hidden=!b;$('best').textContent=`Metið þitt með þessum stillingum: ${b} stig`}
 $('free').onclick=()=>valid('teg')==='s'?samleikur():start(false);
 // Bakkhnappur símans fer líka af undirsíðu á forsíðuna
 const open=p=>{page=p;if(!history.state?.page)history.pushState({page:p},'');view()};
@@ -831,7 +832,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden||G||page)re
 // Hætta við áður en fyrsta lota byrjar
 function leave(){const d=G.daily||G.aefing||G.ordd;G=null;d?view():open('setup')}
 addEventListener('popstate',()=>{if(G){if(G.view==='cover'&&!G.k)leave()}else if(page){page='';view()}});
-const opt=store.get('opt',null);if(opt)for(const n of['cls','sec','len','teg'])if(opt[n]!=null)for(const i of document.getElementsByName(n))i.checked=i.value===opt[n];
+const opt=store.get('opt',null);if(opt?.sec==='90')opt.sec='120'; // 90 sek. urðu 2 mínútur
+if(opt)for(const n of['cls','sec','len','teg'])if(opt[n]!=null)for(const i of document.getElementsByName(n))i.checked=i.value===opt[n];
 $('setup').addEventListener('change',()=>{store.set('opt',{cls:valid('cls'),sec:valid('sec'),len:valid('len'),teg:valid('teg')});best()});
 const ro=new ResizeObserver(()=>{if(!G)drawHero();else if(['cover','play','pause','full'].includes(G.view))G.sec&&showTime()});ro.observe(document.body);
 hot?.snapshot?.(()=>({G}));
