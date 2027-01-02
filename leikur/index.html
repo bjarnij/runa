@@ -112,7 +112,7 @@ label input{position:absolute;opacity:0;inset:0}
 #mini{height:5px;margin-top:4px;gap:2px}#mini span{border-radius:3px}
 .dot{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--red);margin-right:8px}.dot.o{background:var(--wool)}
 .sum{display:grid;gap:4px}
-#resin{gap:26px}.takkar{display:grid;grid-template-columns:1fr 1fr;gap:12px}.takkar .big{grid-column:1/-1}.takkar .quiet{min-height:50px;padding:8px 6px}
+#resin{gap:26px}.takkar{display:grid;grid-template-columns:1fr 1fr;gap:12px}.takkar .big{grid-column:1/-1}#copy{display:flex;align-items:center;justify-content:center;gap:10px}.takkar .quiet{min-height:50px;padding:8px 6px}
 .tafla .eg.min{grid-template-columns:30px minmax(0,1fr) auto auto;align-items:center;padding:0 0 0 12px}#eyda{background:none;color:var(--deep);min-width:48px;min-height:44px;padding:0 12px;display:grid;place-items:center;font-size:15px}#eyda.viss{background:var(--red);color:#fff;border-radius:0 8px 8px 0}#eyda:disabled{opacity:.5}.sum p{display:flex;justify-content:space-between;gap:12px}
 @media(max-height:700px){#play.visbtimi #band{display:none}} /* prjónið víkur fyrir vísbendingum, klukkan sést áfram */
 @media(max-width:350px){.tally small{font-size:12px}}
@@ -727,7 +727,11 @@ document.addEventListener('visibilitychange',()=>{if(G?.view!=='play')return;if(
 const missed=c=>common(c,G).map(o=>o.w).filter(w=>!c.found.includes(w));
 const pct=x=>x.toFixed(1).replace('.',',')+'%';
 const total=()=>G.rounds.reduce((a,c)=>a+c.found.length,0);
-const shareText=()=>G.ordd?`Runa, orð dagsins ${G.day.split('-').reverse().join('.')}\n${cur().r}: ${gamePts(G)} stig, ${ord(total())}`:`Runa ${G.daily?G.day.split('-').reverse().join('.'):'– frjáls leikur'}\n`+G.rounds.map(c=>`${show(c.t,c.r)}  ${roundPts(c,G)} stig (${ord(c.found.length)})`).join('\n')+`\nSamtals ${gamePts(G)} stig, ${ord(total())}`+(G.sec?'':`\nTími ${klukka(G.rounds.reduce((a,c)=>a+c.ms,0))}, ${visb(G.rounds.reduce((a,c)=>a+c.hints,0))}`);
+// Orð og runur dagsins eru ekki í textanum, svo þau sem fá hann geti spilað óundirbúin
+const shareText=()=>{
+  const p=gamePts(G),n=total(),dags1=G.daily||G.ordd,nadi=`Ég náði ${p} ${eitt(p)?'stigi':'stigum'} í ${G.ordd?'orði dagsins':G.daily?'leik dagsins':'frjálsum leik'} í Runu${dags1?' '+dags(G.day):''} með ${n} ${eitt(n)?'orði':'orðum'}.`;
+  return[nadi,...(G.ordd?[]:G.rounds.map((c,i)=>`${G.daily?`Lota ${i+1}:`:show(c.t,c.r)} ${roundPts(c,G)} stig (${ord(c.found.length)})`)),
+    ...(G.sec?[]:[`Tími ${klukka(G.rounds.reduce((a,c)=>a+c.ms,0))}, ${visb(G.rounds.reduce((a,c)=>a+c.hints,0))}`]),...(dags1?['Getur þú betur?']:[])].join('\n')};
 // Samantekt fyrir eina lotu eða allan leikinn
 function recap(cs){
   const sum=f=>cs.reduce((a,c)=>a+f(c),0),n=sum(c=>common(c,G).length),h=sum(c=>hits(c,G)),v=Math.max(n,sum(c=>need(c,G))),o=sum(c=>c.found.length)-h,li=(a,b)=>`<p><span>${a}</span><b>${b}</b></p>`;
@@ -735,9 +739,15 @@ function recap(cs){
     <div class="sum">${li('<i class="dot"></i>Algeng orð',`${h} af ${n} (${n&&h<n?Math.min(99,Math.round(100*h/n)):100}%)`)}${G.sam?li('<i class="dot o"></i>Önnur gild orð',o):li('<i class="dot o"></i>Önnur gild orð',`${o} af ${v-n}`)+li('Öll gild orð',`${h+o} af ${v}`)}${G.sec?(G.sam&&maVisb(G)?li('Vísbendingar',sum(c=>c.hints)):''):li('Tími',klukka(sum(c=>c.ms)))+(cs.length===1&&cs[0].full!=null?li('Öll algeng orð á',klukka(cs[0].full)):'')+(G.aefing?'':li('Vísbendingar',sum(c=>c.hints)))}</div></section>`;
 }
 const chips=(a,bad)=>`<div class="chips">${a.map(w=>`<span class="chip${!bad&&isRare(w,G)?' rare':''}">${esc(w)}</span>`).join('')}</div>`;
-const afrita=(b,t)=>b.onclick=async()=>{const o=b.textContent;try{await navigator.clipboard.writeText(t());b.textContent='Afritað'}catch{b.textContent='Tókst ekki að afrita'}setTimeout(()=>b.textContent=o,1500)};
+// Deila: deilingargluggi símans ef hann er til, annars afritað. Hlekkurinn er í textanum svo hann fylgi alltaf með
+const SLOD='https://bjarnij.github.io/runa/';
+const DEILA='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg>';
+const deila=(b,t)=>b.onclick=async()=>{
+  const text=t()+'\n'+SLOD,l=b.querySelector('span'),o=l.textContent;
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{return await navigator.share({text})}catch(e){if(e.name==='AbortError')return} // hætt við: gera ekkert
+  try{await navigator.clipboard.writeText(text);l.textContent='Afritað'}catch{l.textContent='Tókst ekki'}setTimeout(()=>l.textContent=o,1500)};
 // Einn stór takki og tveir minni hlið við hlið. Eftir dagsleik er deilingin aðalatriðið, annars næsti leikur
-const takkar=dags=>{const a='id="copy">Afrita úrslit</button>',b='id="again">'+(dags?'Frjáls leikur':'Nýr frjáls leikur')+'</button>';return`<div class="takkar"><button class="big${dags?'':' alt'}" ${dags?a:b}<button class="quiet" ${dags?b:a}<button class="quiet" id="tohome">Á forsíðu</button></div>`};
+const takkar=dags=>{const a=`id="copy">${DEILA}<span>${dags?'Deila úrslitum':'Deila'}</span></button>`,b='id="again">'+(dags?'Frjáls leikur':'Nýr frjáls leikur')+'</button>';return`<div class="takkar"><button class="big${dags?'':' alt'}" ${dags?a:b}<button class="quiet" ${dags?b:a}<button class="quiet" id="tohome">Á forsíðu</button></div>`};
 function results(){
   const el=$('resin');
   if(G.view==='round'){
@@ -751,7 +761,7 @@ function results(){
     ${m.length?`<section class="sec"><h2>Þú hefðir getað náð</h2><p class="dim">Þú misstir af ${all.length} ${all.length%10===1&&all.length%100!==11?'algengu orði':'algengum orðum'}${all.length>m.length?`. Hér eru ${m.length} þeirra`:''}.</p>${chips(m)}</section>`:''}
     ${c.bad.length?`<section class="sec"><h2>Ekki samþykkt</h2>${chips(c.bad,true)}</section>`:''}`;
     if(G.sam)$('tohome').onclick=()=>{G=null;view()};
-    if(G.ordd){$('again').onclick=()=>{G=null;open('setup')};afrita($('copy'),shareText);if(TAFLA_A)tafla()}
+    if(G.ordd){$('again').onclick=()=>{G=null;open('setup')};deila($('copy'),shareText);if(TAFLA_A)tafla()}
     else $('next').onclick=()=>{if(G.sam){G=null;return open('setup')}if(G.k<2){G.k++;G.view='cover'}else{G.view='final';save()}view()};if(G.aefing)$('idag').onclick=iDaily;
   }else{
     const mx=Math.max(1,...G.rounds.map(c=>roundPts(c,G))),lw=G.rounds.flatMap(c=>c.found).sort((a,b)=>b.length-a.length)[0];
@@ -762,7 +772,7 @@ function results(){
     ${lw?`<p>Lengsta orðið: <b>${esc(lw)}</b></p>`:''}
     ${G.aefing?'<button class="big" id="idag">Spila leik dagsins</button>':takkar(G.daily)}`;
     if(G.aefing){$('idag').onclick=iDaily;return}
-    afrita($('copy'),shareText);
+    deila($('copy'),shareText);
     tafla();
     $('again').onclick=()=>{G=null;open('setup')};$('tohome').onclick=()=>{G=null;view()};
   }
