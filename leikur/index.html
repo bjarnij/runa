@@ -143,7 +143,7 @@ label input{position:absolute;opacity:0;inset:0}
 <section class="txt"><h2>Stigin</h2><p>Hver stafur í orðinu gefur eitt stig, talið í grunnmynd þess. Gilt orð sem telst ekki algengt fær ✦ og 3 aukastig. Þú færð líka 5 aukastig fyrir hver 10% af algengu orðunum og 50 þegar þú nærð þeim öllum. Nýr þráður gefur 3 aukastig, þegar stafur við hlið rununnar er annar en í orðunum sem eru komin. Í lok lotu bætast við 5 stig fyrir hvert prósent sem þú náðir af öllum gildum orðum.</p></section>
 <section class="txt"><h2>Hvaðan orðin koma</h2><p>Orðin eru úr <a href="https://bin.arnastofnun.is">Beygingarlýsingu íslensks nútímamáls</a>, Stofnun Árna Magnússonar í íslenskum fræðum. Höfundur og ritstjóri: Kristín Bjarnadóttir. Listinn er síaður eftir orðtíðni úr Icegrams frá <a href="https://github.com/mideind">Miðeind</a> og er með leyfinu <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.is">CC BY-SA 4.0</a>.</p></section>
 <section class="txt"><h2>Kóðinn</h2><p>Leikurinn er opinn hugbúnaður með leyfinu AGPL-3.0. <a href="https://github.com/bjarnij/runa">Kóðinn er á GitHub</a>.</p></section>
-<section class="txt"><h2>Persónuvernd</h2><p>Við teljum heimsóknir og hve oft leikur er byrjaður og kláraður og hvaða lotur eru spilaðar með <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>. Það notar ekki vafrakökur og vistar ekki IP-tölur. Met, stillingar, gælunafn og leikir síðustu 30 daga geymast í vafranum þínum svo leikurinn virki, en ekki í vafrakökum. <span id="priv-an">Orðin sem þú skrifar, stigin og stillingarnar fara aldrei úr vafranum þínum.</span><span id="priv-med">Orðin sem þú skrifar, stigin og stillingarnar fara ekki úr vafranum þínum nema þú sendir stigin þín á stigatöflu dagsins. Þá sendir leikurinn gælunafnið og orðin sem þú fannst. Þjónninn reiknar stigin úr orðunum en geymir þau ekki, bara gælunafnið, daginn, stigin, fjölda orða og dulkóðaðan lykil svo þú getir eytt færslunni. Færslunni er eytt sjálfkrafa eftir 30 daga og þú getur eytt henni sjálfur á úrslitaskjánum sama dag. Ef þú átt færslu á töflunni sækir leikurinn sætið þitt þegar þú opnar hann og geymir það í vafranum þínum. Taflan er hýst hjá <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, sem sér IP-töluna þína þegar taflan er sótt, en við geymum hana ekki.</span> Spurningum má beina til Bjarna Þórs Jónssonar <a href="https://github.com/bjarnij/runa/issues">á GitHub</a>.</p></section>
+<section class="txt"><h2>Persónuvernd</h2><p>Við teljum heimsóknir og hve oft leikur er byrjaður og kláraður og hvaða lotur eru spilaðar með <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>. Það notar ekki vafrakökur og vistar ekki IP-tölur. Met, stillingar, gælunafn og leikir síðustu 30 daga geymast í vafranum þínum svo leikurinn virki, en ekki í vafrakökum. <span id="priv-an">Orðin sem þú skrifar, stigin og stillingarnar fara aldrei úr vafranum þínum.</span><span id="priv-med">Orðin sem þú skrifar, stigin og stillingarnar fara ekki úr vafranum þínum nema þú sendir stigin þín á stigatöflu dagsins. Þá sendir leikurinn gælunafnið og orðin sem þú fannst. Þjónninn reiknar stigin úr orðunum en geymir þau ekki, bara gælunafnið, daginn, stigin, fjölda orða og dulkóðaðan lykil svo þú getir eytt færslunni. Færslunni er eytt sjálfkrafa eftir 30 daga og þú getur líka eytt henni á úrslitaskjánum sama dag. Ef þú átt færslu á töflunni sækir leikurinn sætið þitt þegar þú opnar hann og geymir það í vafranum þínum. Taflan er hýst hjá <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, sem sér IP-töluna þína þegar taflan er sótt, en við geymum hana ekki.</span> Spurningum má beina til Bjarna Þórs Jónssonar <a href="https://github.com/bjarnij/runa/issues">á GitHub</a>.</p></section>
 <button class="quiet" data-back>Til baka</button>
 </div></main>
 
@@ -405,10 +405,10 @@ const rod=(a,id,eyda)=>`<ol class="tafla">${a.map((x,k)=>`<li${x.id===id?` class
 function synaToflu(el,g,d,msg){
   const m=g.skrad,i=m&&d?d.efstu.findIndex(x=>x.id===m.id):-1;
   el.innerHTML=`<h2>${tfyrir(g)}</h2>${msg?`<p class="full" role="status">${esc(msg)}</p>`:''}${!d?'<p class="dim">Ekki náðist samband við stigatöfluna.</p><button class="quiet" id="aftur">Reyna aftur</button>'
-    :d.efstu.length?rod(m&&i<0?[...d.efstu,{id:m.id,k:m.saeti,nafn:store.get('nafn','Þú'),stig:m.stig}]:d.efstu,m?.id,true):'<p>Enginn er kominn á töfluna í dag. Þú getur orðið fyrst.</p>'}
+    :d.efstu.length?rod(m&&i<0?[...d.efstu,{id:m.id,k:m.saeti,nafn:store.get('nafn','Þú'),stig:m.stig}]:d.efstu,m?.id,true):`<p>${gamePts(g)?'Til hamingju! Fyrsta sætið er þitt ef þú sendir inn stigin.':'Taflan er tóm í dag. Fyrsta sætið er laust!'}</p>`}
     ${m&&d&&i<0?`<p>Þú ert í ${m.saeti}. sæti${m.n?` af ${m.n}`:''}.</p>`:''}
     ${!d||m?'':gamePts(g)?`<form id="senda"><input id="nafn" aria-label="Gælunafn" placeholder="Gælunafn" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(store.get('nafn',''))}"><button class="alt">Senda</button></form>
-    <p class="dim">Gælunafnið sjá allir. Notaðu ekki fullt nafn.</p>`:''}
+    <p class="dim">Gælunafnið er sýnilegt öllum. Notaðu ekki fullt nafn.</p>`:''}
     <p class="villa" id="tvilla" role="alert"></p>`;
   const villa=e=>{$('tvilla').textContent=e.villa||'Ekki náðist samband. Reyndu aftur.'};
   const k=g.ordd?'ordd':'daily',geyma=()=>{if(store.get(k,null)?.day===g.day)store.set(k,g)};
@@ -426,7 +426,7 @@ function synaToflu(el,g,d,msg){
     try{
       const r=await thjonn('/stig',{dagur:g.day,nafn,leikur:g.ordd?'ord':'runa',lotur:g.rounds.map(c=>c.found.slice(0,g.ordd?80:40))});
       g.skrad={id:r.id,lykill:r.lykill,stig:r.stig,saeti:r.saeti,n:r.fjoldi};store.set('nafn',nafn);geyma();sott=0;
-      if(el.isConnected)synaToflu(el,g,r,r.saeti===1?'Þú ert í fyrsta sæti!':'');
+      if(el.isConnected)synaToflu(el,g,r,r.saeti===1?'Til hamingju! Fyrsta sætið er þitt!':'');
     }catch(x){b.disabled=false;if(el.isConnected)villa(x)}
   };
 }
@@ -465,7 +465,7 @@ async function synaSaeti(){
 }
 function teiknaSaeti(ferskt){
   const a=saetin(),i=ferskt&&a.find(e=>e.day===today()&&e.n),ny=ferskt?a.filter(e=>!e.sed&&e.n&&e.day<today()):[];
-  $('stada').hidden=!i;if(i)$('stada').textContent=i.n>1?`Þú ert í ${i.s}. sæti af ${i.n} núna`:'Þú ert í 1. sæti. Enginn annar er kominn á töfluna.';
+  $('stada').hidden=!i;if(i)$('stada').textContent=i.n>1?`Þú ert í ${i.s}. sæti af ${i.n} núna`:'Þú ert í 1. sæti. Engin önnur stig eru komin á töfluna.';
   if(a.some(fekk))$('todagar').hidden=false;
   if(ny.length){kort=ny.sort((p,q)=>fekk(q)-fekk(p)||(p.day<q.day?1:-1)).slice(0,3);for(const e of a)if(e.day<today())e.sed=1;store.set('saeti',a);if(kort.some(fekk))confetti()}
   const el=$('lokasaeti');el.hidden=!kort.length;
@@ -502,7 +502,7 @@ async function synaDag(e){
   if(!TAFLA_A)return;
   let d=null;try{d=await thjonn('/tafla?dagur='+e.day)}catch{}
   if(valinn!==e.day||!$('dtafla'))return;
-  $('dtafla').innerHTML=!d?'<p class="dim">Ekki náðist samband við stigatöfluna.</p>':d.efstu.length?rod(d.efstu,m?.id):'<p class="dim">Enginn sendi stig þennan dag.</p>';
+  $('dtafla').innerHTML=!d?'<p class="dim">Ekki náðist samband við stigatöfluna.</p>':d.efstu.length?rod(d.efstu,m?.id):'<p class="dim">Engin stig voru send þennan dag.</p>';
 }
 
 /* ---------- leikur ---------- */
